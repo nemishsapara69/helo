@@ -15,9 +15,9 @@ Chat persistence defaults to false. When enabled, session and message writes go 
 
 ## Seed, persistence and restore
 
-`db/seed/001_demo.sql` inserts six stories and `002_demo_users.sql` inserts 150 synthetic users and 50 friendships. `DB/seed/` documents this immutable base. On first Compose boot, an active snapshot in `DB/active/` has priority; otherwise the SQL seed runs transactionally. Demo logins use `demo001@example.test` through `demo150@example.test` and password `HeloDemo!2026`.
+`db/seed/001_demo.sql` inserts six stories and `002_demo_users.sql` inserts 150 synthetic users and 50 friendships. `db-state/seed/` documents this immutable base. On first Compose boot, an active snapshot in `db-state/active/` has priority; otherwise the SQL seed runs transactionally. Demo logins use `demo001@example.test` through `demo150@example.test` and password `HeloDemo!2026`.
 
-Postgres, MongoDB and Qdrant use separate Docker volumes. `./scripts/db-save.sh` exports all three stores to `DB/active/` and a timestamped `DB/backups/` archive. `./scripts/db-reset.sh` removes volumes and boots from the immutable seed. Active snapshots are intentionally not ignored by Git; review privacy before committing them.
+Postgres, MongoDB and Qdrant use separate Docker volumes. `./scripts/db-save.sh` exports all three stores to `db-state/active/` and a timestamped `db-state/backups/` archive. `./scripts/db-reset.sh` removes volumes and boots from the immutable seed. Active snapshots are intentionally not ignored by Git; review privacy before committing them.
 
 ## Schema
 

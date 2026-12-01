@@ -126,6 +126,6 @@ overwriting edited profiles.
 
 The backup service writes PostgreSQL custom-format dumps to `db/backups/`.
 Use `scripts/db-save.sh` for the coordinated PostgreSQL, MongoDB and Qdrant
-snapshot in `DB/active/`.
+snapshot in `db-state/active/`.
 See the [database runbook](../docs/RUNBOOK.md#database-operations) for scheduling,
 manual snapshots, restore drills, and moving a snapshot to a colleague.
