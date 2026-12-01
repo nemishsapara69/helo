@@ -7,3 +7,4 @@
     "db:reset": "./scripts/db-reset.sh"
   }
 }
+

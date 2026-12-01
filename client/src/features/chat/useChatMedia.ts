@@ -9,14 +9,22 @@ interface UseChatMediaArgs {
 }
 
 export function useChatMedia({ setChatState, setNegotiatedCallMode }: UseChatMediaArgs) {
-  const [micEnabled, setMicEnabled] = useState(true);
-  const [camEnabled, setCamEnabled] = useState(true);
+  const [micEnabled, setMicEnabled] = useState(false);
+  const [camEnabled, setCamEnabled] = useState(false);
+  const [hasCamera, setHasCamera] = useState(false);
+  const [hasMic, setHasMic] = useState(false);
+  const [isRequestingMedia, setIsRequestingMedia] = useState(false);
   const [mediaNotice, setMediaNotice] = useState<string | null>(null);
   const [hasRemoteStream, setHasRemoteStream] = useState(false);
 
   const socketRef = useRef<Socket | null>(null);
   const pcRef = useRef<RTCPeerConnection | null>(null);
   const localStreamRef = useRef<MediaStream | null>(null);
+  const mediaRequestRef = useRef<Promise<MediaStream | null> | null>(null);
+  const mediaGenerationRef = useRef(0);
+  const capturedModeRef = useRef<CallMode | null>(null);
+  const cameraPreferenceRef = useRef(true);
+  const micPreferenceRef = useRef(true);
   const localVideoRef = useRef<HTMLVideoElement | null>(null);
   const remoteVideoRef = useRef<HTMLVideoElement | null>(null);
 
@@ -35,6 +43,14 @@ export function useChatMedia({ setChatState, setNegotiatedCallMode }: UseChatMed
   }, []);
 
   const stopLocalMedia = useCallback(() => {
+    mediaGenerationRef.current++;
+    mediaRequestRef.current = null;
+    setIsRequestingMedia(false);
+    setHasMic(false);
+    setMicEnabled(false);
+    setCamEnabled(false);
+    setHasCamera(false);
+    capturedModeRef.current = null;
     if (localStreamRef.current) {
       for (const track of localStreamRef.current.getTracks()) {
         track.stop();
@@ -47,38 +63,113 @@ export function useChatMedia({ setChatState, setNegotiatedCallMode }: UseChatMed
   }, []);
 
   const ensureLocalMedia = useCallback(
-    async (requestedMode: CallMode) => {
+    async (requestedMode: CallMode, retryCamera = false) => {
       if (requestedMode === 'text') {
         stopLocalMedia();
         return null;
       }
-      if (localStreamRef.current) {
+      if (!retryCamera && capturedModeRef.current === requestedMode &&
+          localStreamRef.current?.getAudioTracks().some(track => track.readyState === 'live')) {
         return localStreamRef.current;
       }
-      if (!navigator.mediaDevices?.getUserMedia) {
-        setMediaNotice('Camera/microphone API unavailable here; continuing with text chat.');
+      if (mediaRequestRef.current) return mediaRequestRef.current;
+      const devices = navigator.mediaDevices;
+      if (!devices?.getUserMedia) {
+        setMediaNotice('Microphone access requires HTTPS or localhost. Text chat is still available.');
         return null;
       }
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: requestedMode === 'video',
-          audio: true,
-        });
-        localStreamRef.current = stream;
-        if (localVideoRef.current) {
-          localVideoRef.current.srcObject = stream;
+
+      const generation = mediaGenerationRef.current;
+      const request = async () => {
+        let stream: MediaStream;
+        let notice: string | null = null;
+        try {
+          stream = await devices.getUserMedia({ video: requestedMode === 'video', audio: true });
+        } catch {
+          if (generation !== mediaGenerationRef.current) return null;
+          try {
+            const existing = localStreamRef.current;
+            if (requestedMode === 'video' && existing?.getAudioTracks().some(track => track.readyState === 'live')) {
+              capturedModeRef.current = requestedMode;
+              setMediaNotice('Camera unavailable. Your microphone and text chat are still available.');
+              return existing;
+            }
+            if (requestedMode !== 'video') throw new Error('Audio capture failed');
+            stream = await devices.getUserMedia({ video: false, audio: true });
+            notice = 'Camera unavailable. Your microphone and text chat are still available.';
+          } catch {
+            if (generation === mediaGenerationRef.current) {
+              setMediaNotice('Microphone unavailable. Check this site’s microphone permission and your input device, then try again. Text chat is still available.');
+            }
+            return null;
+          }
         }
-        setMediaNotice(null);
-        setMicEnabled(true);
-        setCamEnabled(requestedMode === 'video');
+
+        if (generation !== mediaGenerationRef.current) {
+          stream.getTracks().forEach(track => track.stop());
+          return null;
+        }
+        localStreamRef.current?.getTracks().forEach(track => track.stop());
+        localStreamRef.current = stream;
+        capturedModeRef.current = requestedMode;
+        const audioTracks = stream.getAudioTracks().filter(track => track.readyState === 'live');
+        for (const track of audioTracks) {
+          track.enabled = micPreferenceRef.current;
+          track.addEventListener('ended', () => {
+            if (localStreamRef.current !== stream) return;
+            const hasLiveAudio = audioTracks.some(audio => audio.readyState === 'live');
+            setHasMic(hasLiveAudio);
+            setMicEnabled(audioTracks.some(audio => audio.readyState === 'live' && audio.enabled));
+            if (!hasLiveAudio) setMediaNotice('Microphone disconnected. Reconnect it to use audio in your next match.');
+          }, { once: true });
+        }
+        if (localVideoRef.current) localVideoRef.current.srcObject = stream;
+        setMediaNotice(notice);
+        setHasMic(audioTracks.length > 0);
+        setMicEnabled(audioTracks.length > 0 && micPreferenceRef.current);
+        const videoTracks = stream.getVideoTracks().filter(track => track.readyState === 'live');
+        for (const track of videoTracks) {
+          track.enabled = cameraPreferenceRef.current;
+          track.addEventListener('ended', () => {
+            if (localStreamRef.current !== stream) return;
+            setHasCamera(videoTracks.some(video => video.readyState === 'live'));
+            setCamEnabled(videoTracks.some(video => video.readyState === 'live' && video.enabled));
+          }, { once: true });
+        }
+        setHasCamera(videoTracks.length > 0);
+        setCamEnabled(videoTracks.length > 0 && cameraPreferenceRef.current);
         return stream;
-      } catch {
-        setMediaNotice('Camera or microphone permission unavailable. Continuing in text-ready mode.');
-        return null;
-      }
+      };
+
+      setIsRequestingMedia(true);
+      const pending = request().finally(() => {
+        if (generation !== mediaGenerationRef.current) return;
+        mediaRequestRef.current = null;
+        setIsRequestingMedia(false);
+      });
+      mediaRequestRef.current = pending;
+      return pending;
     },
     [stopLocalMedia]
   );
+
+  const toggleMic = () => {
+    const tracks = localStreamRef.current?.getAudioTracks().filter(track => track.readyState === 'live');
+    if (!tracks?.length) return;
+    const enabled = !tracks.some(track => track.enabled);
+    micPreferenceRef.current = enabled;
+    for (const track of tracks) track.enabled = enabled;
+    setMicEnabled(enabled);
+  };
+
+  const toggleCamera = () => {
+    const tracks = localStreamRef.current?.getVideoTracks().filter(track => track.readyState === 'live');
+    if (!tracks?.length) return;
+    const enabled = !tracks.some(track => track.enabled);
+    cameraPreferenceRef.current = enabled;
+    for (const track of tracks) track.enabled = enabled;
+    setCamEnabled(enabled);
+  };
 
   const setupPeerConnection = useCallback(
     async (isInitiator: boolean, activeCallMode: CallMode) => {
@@ -97,9 +188,12 @@ export function useChatMedia({ setChatState, setNegotiatedCallMode }: UseChatMed
       pcRef.current = pc;
 
       const stream = await ensureLocalMedia(activeCallMode);
+      if (pcRef.current !== pc) return;
       if (stream) {
         for (const track of stream.getTracks()) {
-          pc.addTrack(track, stream);
+          if (track.readyState === 'live' && (track.kind === 'audio' || activeCallMode === 'video')) {
+            pc.addTrack(track, stream);
+          }
         }
       }
 
@@ -130,6 +224,7 @@ export function useChatMedia({ setChatState, setNegotiatedCallMode }: UseChatMed
               : 'Video connection lost. Continuing in text mode.'
           );
           cleanupPeerConnection();
+          stopLocalMedia();
         } else if (pc.connectionState === 'closed') {
           cleanupPeerConnection();
         }
@@ -144,7 +239,7 @@ export function useChatMedia({ setChatState, setNegotiatedCallMode }: UseChatMed
         socketRef.current?.emit('offer', { sdp: offer });
       }
     },
-    [cleanupPeerConnection, ensureLocalMedia, setChatState, setNegotiatedCallMode]
+    [cleanupPeerConnection, ensureLocalMedia, setChatState, setNegotiatedCallMode, stopLocalMedia]
   );
 
   return {
@@ -154,9 +249,12 @@ export function useChatMedia({ setChatState, setNegotiatedCallMode }: UseChatMed
     localVideoRef,
     remoteVideoRef,
     micEnabled,
-    setMicEnabled,
+    hasMic,
+    isRequestingMedia,
+    toggleMic,
     camEnabled,
-    setCamEnabled,
+    hasCamera,
+    toggleCamera,
     mediaNotice,
     setMediaNotice,
     hasRemoteStream,

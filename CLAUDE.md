@@ -12,7 +12,7 @@ The repository is a small monorepo:
 - `shared/`: TypeScript contracts shared by client and Node.
 - `db/migrations/`: append-only PostgreSQL migrations.
 - `db/seed/`: immutable SQL seed fixtures.
-- `DB/seed/`: seed-state metadata; `DB/active/`: shareable live snapshots.
+- `db-state/seed/`: seed-state metadata; `db-state/active/`: shareable live snapshots.
 - `infra/caddy/`: the single public gateway for HTTP and WebSocket traffic.
 - `e2e/`: Playwright browser tests.
 
@@ -32,10 +32,10 @@ the provided Compose helpers for their snapshots.
 - PostgreSQL owns users, auth, stories, reports, consent, audit, and admin data.
 - MongoDB owns match sessions and messages when `CHAT_PERSISTENCE=true`.
 - Qdrant is configured and health-checked by the Python service.
-- On fresh boot, `DB/active/` has priority over `DB/seed/`.
+- On fresh boot, `db-state/active/` has priority over `db-state/seed/`.
 - `./scripts/db-save.sh` exports PostgreSQL, MongoDB, and Qdrant state.
 - `./scripts/db-reset.sh` removes volumes and boots from the clean seed.
-- Never overwrite `DB/seed/` during app usage and never commit private data.
+- Never overwrite `db-state/seed/` during app usage and never commit private data.
 
 ## Operations and security
 

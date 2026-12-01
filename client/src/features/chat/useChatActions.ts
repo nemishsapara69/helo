@@ -34,13 +34,13 @@ export function useChatActions({ prefs, session, call, user }: UseChatActionsArg
   } = session;
   const {
     socketRef,
-    localStreamRef,
     cleanupPeerConnection,
     ensureLocalMedia,
-    micEnabled,
-    setMicEnabled,
-    camEnabled,
-    setCamEnabled,
+    hasMic,
+    toggleMic,
+    stopLocalMedia,
+    hasCamera,
+    toggleCamera,
   } = call;
 
   const joinQueue = useCallback(
@@ -100,6 +100,7 @@ export function useChatActions({ prefs, session, call, user }: UseChatActionsArg
 
   const handleEndCall = () => {
     cleanupPeerConnection();
+    stopLocalMedia();
     socketRef.current?.emit('leave-session');
     setSpeedTimer(null);
     setPartner(null);
@@ -108,21 +109,19 @@ export function useChatActions({ prefs, session, call, user }: UseChatActionsArg
   };
 
   const handleToggleMic = () => {
-    if (!localStreamRef.current) return;
-    const next = !micEnabled;
-    for (const track of localStreamRef.current.getAudioTracks()) {
-      track.enabled = next;
+    if (hasMic) {
+      toggleMic();
+    } else if (callMode !== 'text' && !isInActiveSession) {
+      void ensureLocalMedia(callMode);
     }
-    setMicEnabled(next);
   };
 
   const handleToggleCam = () => {
-    if (!localStreamRef.current) return;
-    const next = !camEnabled;
-    for (const track of localStreamRef.current.getVideoTracks()) {
-      track.enabled = next;
+    if (hasCamera) {
+      toggleCamera();
+    } else if (callMode === 'video' && !isInActiveSession) {
+      void ensureLocalMedia('video', true);
     }
-    setCamEnabled(next);
   };
 
   const handleSendMessage = (e: FormEvent) => {

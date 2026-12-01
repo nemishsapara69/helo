@@ -16,7 +16,12 @@ import type { ChatState } from './types';
 
 interface CallControlsProps {
   micEnabled: boolean;
+  hasMic: boolean;
+  isRequestingMedia: boolean;
+  canRetryMic: boolean;
   camEnabled: boolean;
+  hasCamera: boolean;
+  canRetryCamera: boolean;
   icebreakerLoading: boolean;
   mode: string;
   isInActiveSession: boolean;
@@ -36,7 +41,12 @@ interface CallControlsProps {
 
 export function CallControls({
   micEnabled,
+  hasMic,
+  isRequestingMedia,
+  canRetryMic,
   camEnabled,
+  hasCamera,
+  canRetryCamera,
   icebreakerLoading,
   mode,
   isInActiveSession,
@@ -53,35 +63,44 @@ export function CallControls({
   onBlock,
   onEnd,
 }: CallControlsProps) {
+  let micLabel = micEnabled ? 'Mute microphone' : 'Unmute microphone';
+  if (!hasMic) micLabel = canRetryMic ? 'Enable microphone' : 'Microphone unavailable';
+  if (isRequestingMedia) micLabel = 'Requesting microphone…';
+
+  let cameraLabel = camEnabled ? 'Turn camera off' : 'Turn camera on';
+  if (!hasCamera) cameraLabel = canRetryCamera ? 'Enable camera' : 'Camera unavailable';
+
   return (
     <div className="rounded-xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-[#17151D] px-4 py-3 flex flex-wrap items-center justify-between gap-3 transition-colors">
       <div className="flex items-center gap-2">
         <button
           type="button"
           onClick={onToggleMic}
-          aria-label={micEnabled ? 'Mute microphone' : 'Unmute microphone'}
-          className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
+          aria-label={micLabel}
+          disabled={isRequestingMedia || (!hasMic && !canRetryMic)}
+          className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 ${
             micEnabled
               ? 'border-neutral-300 dark:border-white/15 bg-neutral-50 dark:bg-white/5 text-neutral-800 dark:text-white hover:bg-neutral-100 dark:hover:bg-white/10'
               : 'border-red-500/40 bg-red-50 dark:bg-red-500/20 text-red-700 dark:text-red-200'
           }`}
         >
           {micEnabled ? <Mic className="w-4 h-4" /> : <MicOff className="w-4 h-4" />}
-          <span className="hidden sm:inline">{micEnabled ? 'Mic on' : 'Muted'}</span>
+          <span className="hidden sm:inline">{hasMic && !isRequestingMedia ? (micEnabled ? 'Mic on' : 'Muted') : micLabel}</span>
         </button>
 
         <button
           type="button"
           onClick={onToggleCam}
-          aria-label={camEnabled ? 'Turn camera off' : 'Turn camera on'}
-          className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
+          aria-label={cameraLabel}
+          disabled={isRequestingMedia || (!hasCamera && !canRetryCamera)}
+          className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 ${
             camEnabled
               ? 'border-neutral-300 dark:border-white/15 bg-neutral-50 dark:bg-white/5 text-neutral-800 dark:text-white hover:bg-neutral-100 dark:hover:bg-white/10'
               : 'border-red-500/40 bg-red-50 dark:bg-red-500/20 text-red-700 dark:text-red-200'
           }`}
         >
           {camEnabled ? <Camera className="w-4 h-4" /> : <CameraOff className="w-4 h-4" />}
-          <span className="hidden sm:inline">{camEnabled ? 'Camera' : 'Cam off'}</span>
+          <span className="hidden sm:inline">{hasCamera ? (camEnabled ? 'Camera' : 'Cam off') : cameraLabel}</span>
         </button>
 
         <button

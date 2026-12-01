@@ -8,7 +8,7 @@ Helo is an adults-only platform for one-to-one video, audio, and text chat with 
 
 ## Run with Docker
 
-Install Docker with the Compose plugin. From the repository root, copy `.env.example` to `.env`, generate a secret with `openssl rand -hex 48`, and put it in `JWT_SECRET`. Compose restores `DB/active/` when present and otherwise applies the immutable demo seed.
+Install Docker with the Compose plugin. From the repository root, copy `.env.example` to `.env`, generate a secret with `openssl rand -hex 48`, and put it in `JWT_SECRET`. Compose restores `db-state/active/` when present and otherwise applies the immutable demo seed.
 
 ```bash
 docker compose up -d --build
@@ -25,7 +25,7 @@ Save or reset the complete database state with `npm run db:save` / `npm run db:r
 
 Sign in as `demo001@example.test` with `HeloDemo!2026`. There are 150 fictional accounts (`demo001` through `demo150`), sample stories, and friendships. For matchmaking, open two browser sessions and sign in with two demo accounts.
 
-PostgreSQL, MongoDB and Qdrant store live data in Docker volumes. `scripts/db-save.sh` exports a shareable snapshot to `DB/active/` plus `DB/backups/<timestamp>/`; `scripts/db-reset.sh` wipes volumes and boots from `DB/seed/`. Keep private user data out of committed snapshots. [Database runbook](docs/RUNBOOK.md#database-operations)
+PostgreSQL, MongoDB and Qdrant store live data in Docker volumes. `scripts/db-save.sh` exports a shareable snapshot to `db-state/active/` plus `db-state/backups/<timestamp>/`; `scripts/db-reset.sh` wipes volumes and boots from `db-state/seed/`. Keep private user data out of committed snapshots. [Database runbook](docs/RUNBOOK.md#database-operations)
 
 For DBeaver, connect to PostgreSQL at `localhost:55432` with database `helo`,
 user `helo`, and the `.env` password. See [the DBeaver guide](docs/DATABASE_DBEAVER.md).
@@ -41,7 +41,7 @@ key at `/logs`. Logs arrive as raw JSON without a refresh.
 | `server/python-server/` | FastAPI application and Swagger UI |
 | `shared/` | Shared TypeScript contracts and constants |
 | `db/` | PostgreSQL migrations and immutable SQL fixtures |
-| `DB/` | Shareable active snapshots and immutable seed metadata |
+| `db-state/` | Shareable active snapshots and immutable seed metadata |
 | `infra/` | Caddy gateway configuration |
 | `e2e/` | Playwright tests and dependencies |
 | `scripts/` | Setup, backup, restore, and quality commands |

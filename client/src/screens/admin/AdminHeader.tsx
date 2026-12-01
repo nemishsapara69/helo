@@ -3,7 +3,7 @@
 import Link from 'next/link';
 
 import { RefreshCw } from 'lucide-react';
-import { LogoMark } from '@/components/ui/Logo';
+import { LogoMark, LogoWordmark } from '@/components/ui/Logo';
 
 interface AdminHeaderProps {
   loadingData: boolean;
@@ -18,7 +18,7 @@ export function AdminHeader({ loadingData, onRefresh, onLock }: AdminHeaderProps
         <div className="flex items-center gap-3">
           <Link href="/" className="inline-flex items-center gap-2 font-bold text-neutral-950 dark:text-white">
             <LogoMark className="w-6 h-6" />
-            <span>Helo</span>
+            <LogoWordmark className="h-5 w-auto dark:brightness-0 dark:invert" />
           </Link>
           <span className="text-neutral-300 dark:text-white/20">/</span>
           <span className="text-sm font-medium text-neutral-700 dark:text-neutral-300">

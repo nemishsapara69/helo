@@ -3,7 +3,7 @@
 import Link from 'next/link';
 
 import { Shield } from 'lucide-react';
-import { LogoMark } from '@/components/ui/Logo';
+import { LogoMark, LogoWordmark } from '@/components/ui/Logo';
 
 interface AdminLoginProps {
   configured: boolean;
@@ -28,7 +28,8 @@ export function AdminLogin({
         <div className="flex items-center justify-between mb-6">
           <Link href="/" className="inline-flex items-center gap-2 font-bold text-neutral-950 dark:text-white">
             <LogoMark className="w-7 h-7" />
-            <span>Helo Safety</span>
+            <LogoWordmark className="h-5 w-auto dark:brightness-0 dark:invert" />
+            <span>Safety</span>
           </Link>
           <Shield className="w-5 h-5 text-blue-700 dark:text-blue-400" />
         </div>

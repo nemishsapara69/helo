@@ -2,8 +2,6 @@
 
 import Link from 'next/link';
 
-import { LogoMark } from '@/components/ui/Logo';
-
 interface FooterProps {
   onOpenConsent?: () => void;
 }
@@ -14,9 +12,19 @@ export function Footer({ onOpenConsent }: FooterProps) {
       <div className="mx-auto max-w-6xl px-4 sm:px-6 py-12">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
           <div className="space-y-3">
-            <Link href="/" className="inline-flex items-center gap-2 text-neutral-900 dark:text-white font-bold text-lg">
-              <LogoMark className="w-6 h-6" />
-              <span>Helo</span>
+            <Link
+              href="/"
+              aria-label="Helo home"
+              className="inline-flex items-center gap-2 text-[#1A1B41] dark:text-white"
+            >
+              <span
+                aria-hidden="true"
+                className="h-10 aspect-[502/620] shrink-0 bg-current mask-[url(/brand/waving-mascot.svg)] mask-contain mask-center mask-no-repeat sm:h-12"
+              />
+              <span
+                aria-hidden="true"
+                className="h-6 aspect-[1200/380] shrink-0 bg-current mask-[url(/brand/helo-wordmark.svg)] mask-contain mask-center mask-no-repeat sm:h-7"
+              />
             </Link>
             <p className="text-sm leading-relaxed text-neutral-500 dark:text-neutral-400 max-w-xs">
               1-on-1 random video, audio, and translated text conversations built around shared interests and safety.

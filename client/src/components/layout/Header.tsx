@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { LogOut, Menu, Settings, User, X } from 'lucide-react';
 import { PersonAvatar } from '@/components/ui/Avatar';
-import { LogoMark } from '@/components/ui/Logo';
+import { LogoMark, LogoWordmark } from '@/components/ui/Logo';
 import { useAuth } from '@/features/auth/context/AuthContext';
 import { useTheme } from '@/features/theme/context/ThemeContext';
 import { ThemeToggle } from '@/features/theme/ThemeToggle';
@@ -70,7 +70,7 @@ export function Header({ dark }: HeaderProps) {
           className="flex items-center gap-3 text-2xl font-bold tracking-tight whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 rounded"
         >
           <LogoMark className="w-10 h-10 shrink-0" />
-          <span>Helo</span>
+          <LogoWordmark className={`h-6 w-auto ${isDark ? 'brightness-0 invert' : ''}`} />
         </Link>
 
         <NavLinks isDark={isDark} />
