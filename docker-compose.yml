@@ -1,0 +1,309 @@
+name: helo
+
+x-api-env: &api-env
+  NODE_ENV: production
+  PORT: 3000
+  APP_URL: ${APP_URL:-http://localhost:8080}
+  DATABASE_URL: postgres://${POSTGRES_USER:-helo}:${POSTGRES_PASSWORD:-helo}@postgres:5432/${POSTGRES_DB:-helo}
+  REDIS_URL: redis://redis:6379
+  JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required - generate one with openssl rand -hex 48}
+  ADMIN_PASSCODE: ${ADMIN_PASSCODE:-}
+  CORS_ORIGIN: ${CORS_ORIGIN:-}
+  GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+  SMTP_HOST: ${SMTP_HOST:-}
+  SMTP_PORT: ${SMTP_PORT:-587}
+  SMTP_USER: ${SMTP_USER:-}
+  SMTP_PASS: ${SMTP_PASS:-}
+  MAIL_FROM: ${MAIL_FROM:-Helo <no-reply@helo.example.com>}
+  TURN_URL: ${TURN_URL:-}
+  TURN_USERNAME: ${TURN_USERNAME:-}
+  TURN_CREDENTIAL: ${TURN_CREDENTIAL:-}
+  CHAT_PERSISTENCE: ${CHAT_PERSISTENCE:-false}
+  MONGO_URL: mongodb://${MONGO_HOST:-mongo}:27017
+  MONGO_DB: ${MONGO_DB:-helo}
+  QDRANT_URL: http://${QDRANT_HOST:-qdrant}:6333
+  QDRANT_COLLECTION: ${QDRANT_COLLECTION:-helo_profiles}
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  LOGS_ACCESS_KEY: ${LOGS_ACCESS_KEY:-}
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-helo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-helo}
+      POSTGRES_DB: ${POSTGRES_DB:-helo}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/00-init.sql:ro
+    ports:
+      - '127.0.0.1:${POSTGRES_HOST_PORT:-55432}:5432'
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-helo} -d ${POSTGRES_DB:-helo}']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 768m
+    networks: [backend]
+
+  mongo:
+    image: mongo:8.0
+    restart: unless-stopped
+    command: ["mongod", "--wiredTigerCacheSizeGB", "0.25"]
+    volumes:
+      - mongodata:/data/db
+    healthcheck:
+      test: ['CMD-SHELL', 'mongosh --quiet --eval "db.runCommand({ ping: 1 }).ok" | grep 1']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    mem_limit: 768m
+    networks: [backend]
+
+  qdrant:
+    image: qdrant/qdrant:v1.15.4
+    restart: unless-stopped
+    volumes:
+      - qdrantdata:/qdrant/storage
+    ports:
+      - '127.0.0.1:6333:6333'
+    healthcheck:
+      test: ['CMD-SHELL', 'kill -0 1']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 768m
+    networks: [backend]
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ['redis-server', '--save', '', '--appendonly', 'no']
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 256m
+    networks: [backend]
+
+  # Runs every pending migration once, then exits. The api waits for success.
+  migrate:
+    build:
+      context: .
+      dockerfile: server/node-server/Dockerfile
+      target: api
+    image: helo-api
+    command: ['node', 'dist/db/migrate.js']
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      <<: *api-env
+      MIGRATIONS_DIR: /app/db/migrations
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: 'no'
+    networks: [backend]
+
+  api:
+    build:
+      context: .
+      dockerfile: server/node-server/Dockerfile
+      target: api
+    image: helo-api
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment: *api-env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+      mongo-restore:
+        condition: service_completed_successfully
+    expose: ['3000']
+    mem_limit: 768m
+    networks: [backend, frontend]
+
+  web:
+    build:
+      context: .
+      dockerfile: client/Dockerfile
+    image: helo-web
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      HOSTNAME: 0.0.0.0
+    mem_limit: 512m
+    networks: [frontend]
+
+  python:
+    build:
+      context: ./server/python-server
+    image: helo-python
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    networks: [frontend, backend]
+    environment:
+      QDRANT_URL: http://qdrant:6333
+      QDRANT_COLLECTION: ${QDRANT_COLLECTION:-helo_profiles}
+    depends_on:
+      qdrant:
+        condition: service_healthy
+      qdrant-restore:
+        condition: service_completed_successfully
+    mem_limit: 512m
+
+  gateway:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - '${WEB_BIND:-127.0.0.1}:${WEB_PORT:-8080}:80'
+    volumes:
+      - ./infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '--spider', 'http://127.0.0.1/health/ready']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    depends_on:
+      api:
+        condition: service_healthy
+      python:
+        condition: service_healthy
+      web:
+        condition: service_healthy
+    mem_limit: 256m
+    networks: [frontend]
+
+  seed:
+    image: helo-api
+    build:
+      context: .
+      dockerfile: server/node-server/Dockerfile
+      target: api
+    command: ['sh', '-ec', 'if [ "${DB_BOOTSTRAP:-auto}" = seed ] || [ ! -f /app/DB/active/postgres/data.dump ]; then node dist/db/seed.js; else echo active snapshot already restored; fi']
+    depends_on:
+      postgres-restore:
+        condition: service_completed_successfully
+    restart: 'no'
+    volumes:
+      - ./DB:/app/DB:ro
+    environment:
+      <<: *api-env
+      DB_BOOTSTRAP: ${DB_BOOTSTRAP:-auto}
+    networks: [backend]
+
+  postgres-restore:
+    image: postgres:17-alpine
+    command: ['sh', '-ec', 'if [ -f /state/active/postgres/data.dump ] && [ "${DB_BOOTSTRAP:-auto}" != "seed" ]; then pg_restore --no-owner --no-privileges --exit-on-error --data-only --host=postgres --username="$${POSTGRES_USER}" --dbname="$${POSTGRES_DB}" /state/active/postgres/data.dump; else echo no active PostgreSQL snapshot; fi']
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-helo}
+      POSTGRES_DB: ${POSTGRES_DB:-helo}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-helo}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    volumes:
+      - ./DB:/state
+    restart: 'no'
+    networks: [backend]
+
+  mongo-restore:
+    image: mongo:8.0
+    command: ['sh', '-ec', 'if [ -f /state/active/mongo/data.archive.gz ] && [ "${DB_BOOTSTRAP:-auto}" != "seed" ]; then mongorestore --host=mongo --gzip --archive=/state/active/mongo/data.archive.gz --drop; else echo no active MongoDB snapshot; fi']
+    depends_on:
+      mongo:
+        condition: service_healthy
+    volumes:
+      - ./DB:/state:ro
+    restart: 'no'
+    networks: [backend]
+
+  qdrant-restore:
+    image: curlimages/curl:8.11.1
+    command: ['sh', '-ec', 'until curl --fail --silent http://qdrant:6333/readyz >/dev/null; do sleep 1; done; if [ -f /state/active/qdrant/profile.snapshot ] && [ "${DB_BOOTSTRAP:-auto}" != "seed" ]; then curl --fail -X POST -F "snapshot=@/state/active/qdrant/profile.snapshot" "http://qdrant:6333/collections/${QDRANT_COLLECTION:-helo_profiles}/snapshots/upload"; else echo no active Qdrant snapshot; fi']
+    environment:
+      QDRANT_COLLECTION: ${QDRANT_COLLECTION:-helo_profiles}
+    depends_on:
+      qdrant:
+        condition: service_healthy
+    volumes:
+      - ./DB:/state
+    restart: 'no'
+    networks: [backend]
+
+  backup:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    user: ${BACKUP_UID:-1000}:${BACKUP_GID:-1000}
+    entrypoint: ['sh', '/backup.sh']
+    environment:
+      PGHOST: postgres
+      PGUSER: ${POSTGRES_USER:-helo}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-helo}
+      PGDATABASE: ${POSTGRES_DB:-helo}
+      BACKUP_INTERVAL_SECONDS: ${BACKUP_INTERVAL_SECONDS:-3600}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-7}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    volumes:
+      - ./db/backup.sh:/backup.sh:ro
+      - ./db/backups:/backups
+    networks: [backend]
+
+  # TURN relay for WebRTC. Without it, calls fail behind symmetric NAT.
+  coturn:
+    profiles: [turn]
+    image: coturn/coturn:4.6-alpine
+    restart: unless-stopped
+    command:
+      - --listening-port=3478
+      - --fingerprint
+      - --lt-cred-mech
+      - --realm=${TURN_REALM:-helo.local}
+      - --user=${TURN_USERNAME:-helo}:${TURN_CREDENTIAL:-helo-turn-secret}
+      - --min-port=49160
+      - --max-port=49200
+      - --no-cli
+      - --log-file=stdout
+    ports:
+      - '3478:3478/tcp'
+      - '3478:3478/udp'
+      - '49160-49200:49160-49200/udp'
+    networks: [frontend]
+
+  # Local email sandbox. Not started by default: docker compose --profile dev up
+  mailpit:
+    image: axllent/mailpit:latest
+    profiles: [dev]
+    restart: unless-stopped
+    ports:
+      - '8025:8025'
+      - '1025:1025'
+    networks: [backend]
+
+volumes:
+  pgdata:
+  mongodata:
+  qdrantdata:
+
+networks:
+  frontend:
+  backend:
+    internal: true

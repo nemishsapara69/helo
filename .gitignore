@@ -6,3 +6,15 @@ coverage/
 *.log
 .env*
 !.env.example
+test-results/
+playwright-report/
+blob-report/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+db/backups/*
+!db/backups/.gitkeep
+__pycache__/
+.pytest_cache/
+.venv/
+generated_images/

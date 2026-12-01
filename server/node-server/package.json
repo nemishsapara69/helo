@@ -1,0 +1,47 @@
+{
+  "name": "@helo/server",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "esbuild src/index.ts src/db/migrate.ts src/db/seed.ts --bundle --platform=node --target=node22 --format=esm --outdir=dist --outbase=src --packages=external",
+    "start": "node dist/index.js",
+    "start:e2e": "tsx src/index.ts",
+    "migrate": "tsx src/db/migrate.ts",
+    "seed": "tsx src/db/seed.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:save": "../../scripts/db-save.sh",
+    "db:reset": "../../scripts/db-reset.sh"
+  },
+  "dependencies": {
+    "@google/genai": "^3.6.1",
+    "@socket.io/redis-adapter": "^8.3.0",
+    "dotenv": "^17.2.3",
+    "express": "^4.21.2",
+    "mongodb": "6.20.0",
+    "nodemailer": "^7.0.9",
+    "pg": "^8.16.3",
+    "punycode": "2.3.1",
+    "redis": "^4.7.0",
+    "sparse-bitfield": "3.0.3",
+    "socket.io": "^4.8.4",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.14.0",
+    "@types/nodemailer": "^7.0.4",
+    "@types/pg": "^8.11.10",
+    "@types/supertest": "^6.0.2",
+    "esbuild": "^0.25.0",
+    "socket.io-client": "^4.8.4",
+    "supertest": "^7.0.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

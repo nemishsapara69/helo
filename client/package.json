@@ -1,0 +1,35 @@
+{
+  "name": "@helo/client",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file-if-exists=../.env node_modules/next/dist/bin/next dev --webpack --port 8080",
+    "build": "next build --webpack",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "start": "next start"
+  },
+  "dependencies": {
+    "@tailwindcss/postcss": "4.3.3",
+    "lucide-react": "^0.546.0",
+    "motion": "^12.23.24",
+    "next": "16.3.8",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1",
+    "socket.io-client": "^4.8.4"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.1",
+    "jsdom": "^31.0.1",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.0",
+    "vitest": "^5.1.2"
+  }
+}

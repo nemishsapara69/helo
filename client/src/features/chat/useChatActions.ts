@@ -1,0 +1,182 @@
+import { useCallback } from 'react';
+import type { FormEvent } from 'react';
+import { getAccessToken, type UserProfile } from '@/lib/api';
+import type { ChatMedia } from './useChatMedia';
+import type { ChatPreferences } from './useChatPreferences';
+import type { ChatSessionState } from './useChatSession';
+
+interface UseChatActionsArgs {
+  prefs: ChatPreferences;
+  session: ChatSessionState;
+  call: ChatMedia;
+  user: UserProfile | null;
+}
+
+export function useChatActions({ prefs, session, call, user }: UseChatActionsArgs) {
+  const { mode, callMode, genderFilter, countryFilter, language, interests, autoTranslate } = prefs;
+  const {
+    sessionId,
+    chatState,
+    lastPartner,
+    draft,
+    friendReceived,
+    setChatState,
+    setSessionId,
+    setPartner,
+    setMessages,
+    setDraft,
+    setSpeedTimer,
+    setRatingSubmitted,
+    setIcebreaker,
+    setFriendSent,
+    setFriendReceived,
+    typingTimeoutRef,
+  } = session;
+  const {
+    socketRef,
+    localStreamRef,
+    cleanupPeerConnection,
+    ensureLocalMedia,
+    micEnabled,
+    setMicEnabled,
+    camEnabled,
+    setCamEnabled,
+  } = call;
+
+  const joinQueue = useCallback(
+    async (overrideMode?: string) => {
+      const targetMode = overrideMode || mode;
+      session.setStatusBanner(null);
+      setPartner(null);
+      setSessionId(null);
+      setMessages([]);
+      setIcebreaker(null);
+      setSpeedTimer(null);
+      setRatingSubmitted(null);
+
+      await ensureLocalMedia(callMode);
+      setChatState('searching');
+      socketRef.current?.emit('join-queue', {
+        token: getAccessToken(),
+        displayName: user?.display_name,
+        country: user?.country || 'United States',
+        gender: user?.gender || 'non-binary',
+        genderFilter,
+        countryFilter,
+        mode: targetMode,
+        callMode,
+        language,
+        interests,
+        autoTranslate,
+      });
+    },
+    [
+      autoTranslate,
+      callMode,
+      countryFilter,
+      ensureLocalMedia,
+      genderFilter,
+      interests,
+      language,
+      mode,
+      session,
+      setChatState,
+      setIcebreaker,
+      setMessages,
+      setPartner,
+      setRatingSubmitted,
+      setSessionId,
+      setSpeedTimer,
+      socketRef,
+      user,
+    ]
+  );
+
+  const handleNext = () => {
+    cleanupPeerConnection();
+    socketRef.current?.emit('next');
+    joinQueue();
+  };
+
+  const handleEndCall = () => {
+    cleanupPeerConnection();
+    socketRef.current?.emit('leave-session');
+    setSpeedTimer(null);
+    setPartner(null);
+    setSessionId(null);
+    setChatState('disconnected');
+  };
+
+  const handleToggleMic = () => {
+    if (!localStreamRef.current) return;
+    const next = !micEnabled;
+    for (const track of localStreamRef.current.getAudioTracks()) {
+      track.enabled = next;
+    }
+    setMicEnabled(next);
+  };
+
+  const handleToggleCam = () => {
+    if (!localStreamRef.current) return;
+    const next = !camEnabled;
+    for (const track of localStreamRef.current.getVideoTracks()) {
+      track.enabled = next;
+    }
+    setCamEnabled(next);
+  };
+
+  const handleSendMessage = (e: FormEvent) => {
+    e.preventDefault();
+    const text = draft.trim();
+    if (!text || !sessionId) return;
+    socketRef.current?.emit('send-message', { text });
+    socketRef.current?.emit('typing', { isTyping: false });
+    setDraft('');
+  };
+
+  const handleDraftChange = (val: string) => {
+    setDraft(val);
+    if (!sessionId) return;
+    socketRef.current?.emit('typing', { isTyping: val.trim().length > 0 });
+    if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
+    typingTimeoutRef.current = setTimeout(() => {
+      socketRef.current?.emit('typing', { isTyping: false });
+    }, 1500);
+  };
+
+  const handleRatePartner = (rating: 'up' | 'down') => {
+    if (!lastPartner) return;
+    socketRef.current?.emit('rate-partner', { userId: lastPartner.id, rating });
+    setRatingSubmitted(rating);
+  };
+
+  const handleFriendAction = () => {
+    if (friendReceived) {
+      // We received a request — accept it
+      socketRef.current?.emit('friend-accept');
+      setFriendSent(true);
+      setFriendReceived(false);
+    } else {
+      // Send a new request
+      socketRef.current?.emit('friend-request');
+      setFriendSent(true);
+    }
+  };
+
+  const isInActiveSession = chatState === 'matched' || chatState === 'connected';
+
+  return {
+    joinQueue,
+    handleNext,
+    handleEndCall,
+    handleToggleMic,
+    handleToggleCam,
+    handleSendMessage,
+    handleDraftChange,
+    handleRatePartner,
+    handleFriendAction,
+    isInActiveSession,
+  };
+}
+
+export type ChatActions = ReturnType<typeof useChatActions>;

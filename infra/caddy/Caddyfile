@@ -1,0 +1,27 @@
+{
+  auto_https off
+}
+
+:80 {
+  encode zstd gzip
+
+  header {
+    X-Content-Type-Options nosniff
+    X-Frame-Options DENY
+    Referrer-Policy strict-origin-when-cross-origin
+    -Server
+  }
+
+  handle /api/python/* {
+    reverse_proxy python:8000
+  }
+
+  @node path /api/* /socket.io/* /health/*
+  handle @node {
+    reverse_proxy api:3000
+  }
+
+  handle {
+    reverse_proxy web:3000
+  }
+}
