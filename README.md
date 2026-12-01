@@ -8,9 +8,10 @@ Helo is an adults-only platform for one-to-one video, audio, and text chat with 
 
 ## Run with Docker
 
-Install Docker with the Compose plugin. From the repository root, copy `.env.example` to `.env`, generate a secret with `openssl rand -hex 48`, and put it in `JWT_SECRET`. Compose restores `db-state/active/` when present and otherwise applies the immutable demo seed.
+Install Docker with the Compose plugin. From the repository root, run the setup script to create `.env` from `.env.example` and generate a `JWT_SECRET`, then start Compose. It restores `db-state/active/` when present and otherwise applies the immutable demo seed.
 
 ```bash
+./scripts/setup-env.sh
 docker compose up -d --build
 ```
 
@@ -67,6 +68,7 @@ Ubuntu local completion runbook:
 
 ```bash
 npm install
+./scripts/setup-env.sh
 docker compose up --build
 ./scripts/verify-e2e.sh
 ```
