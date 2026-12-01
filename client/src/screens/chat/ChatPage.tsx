@@ -49,6 +49,8 @@ export function ChatPage() {
     joinQueue: actions.joinQueue,
   });
 
+  const controlCallMode = actions.isInActiveSession ? session.negotiatedCallMode : prefs.callMode;
+
   const handleSelectMode = (modeId: string) => {
     prefs.setMode(modeId);
     if (session.chatState === 'searching') {
@@ -113,8 +115,13 @@ export function ChatPage() {
           />
 
           <CallControls
-            micEnabled={call.micEnabled}
-            camEnabled={call.camEnabled}
+            hasCamera={call.hasCamera && controlCallMode === 'video'}
+            canRetryCamera={prefs.callMode === 'video' && !actions.isInActiveSession}
+            micEnabled={call.micEnabled && controlCallMode !== 'text'}
+            hasMic={call.hasMic && controlCallMode !== 'text'}
+            isRequestingMedia={call.isRequestingMedia}
+            canRetryMic={prefs.callMode !== 'text' && !actions.isInActiveSession}
+            camEnabled={call.camEnabled && controlCallMode === 'video'}
             icebreakerLoading={session.icebreakerLoading}
             mode={prefs.mode}
             isInActiveSession={actions.isInActiveSession}
