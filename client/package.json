@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "node --env-file-if-exists=../.env node_modules/next/dist/bin/next dev --webpack --port 8080",
+    "dev": "node dev.mjs dev --webpack --port 8080",
     "build": "next build --webpack",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

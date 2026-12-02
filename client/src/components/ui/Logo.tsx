@@ -13,9 +13,9 @@ export function LogoWordmark({ className = 'h-6 w-auto' }: { className?: string 
   return (
     <Image
       src="/brand/helo-wordmark.svg"
-      width={1200}
-      height={380}
-      alt="Helo"
+      width={780}
+      height={295}
+      alt="helo!"
       className={className}
     />
   );

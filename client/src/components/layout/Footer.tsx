@@ -23,7 +23,7 @@ export function Footer({ onOpenConsent }: FooterProps) {
               />
               <span
                 aria-hidden="true"
-                className="h-6 aspect-[1200/380] shrink-0 bg-current mask-[url(/brand/helo-wordmark.svg)] mask-contain mask-center mask-no-repeat sm:h-7"
+                className="h-6 aspect-[780/295] shrink-0 bg-current mask-[url(/brand/helo-wordmark.svg)] mask-contain mask-center mask-no-repeat sm:h-7"
               />
             </Link>
             <p className="text-sm leading-relaxed text-neutral-500 dark:text-neutral-400 max-w-xs">

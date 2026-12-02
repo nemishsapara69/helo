@@ -1,0 +1,36 @@
+.intro {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background-color: #f9f9f3;
+}
+
+.intro[open] {
+  background-image: url('/brand/intro.svg');
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: min(82vw, 72vh, 520px) auto;
+  animation: fade-out 600ms ease 4300ms forwards;
+}
+
+.intro::backdrop {
+  background: transparent;
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro[open] {
+    animation: none;
+  }
+}
