@@ -20,26 +20,26 @@ export function IdleStage({ mode, callMode, onStart }: IdleStageProps) {
       transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
       className="max-w-md text-center px-6 py-12"
     >
-      <div className="mx-auto mb-4 w-12 h-12 rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 flex items-center justify-center text-blue-600 dark:text-blue-500">
+      <div className="mx-auto mb-4 w-12 h-12 rounded-xl border border-line bg-subtle flex items-center justify-center text-accent">
         <Video className="w-6 h-6" />
       </div>
-      <h1 className="font-display text-2xl font-bold text-neutral-950 dark:text-white">
+      <h1 className="font-display text-2xl font-bold text-ink">
         Ready when you are
       </h1>
-      <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed">
+      <p className="mt-2 text-sm text-muted leading-relaxed">
         Mode:{' '}
-        <span className="text-neutral-950 dark:text-white font-medium">
+        <span className="text-ink font-medium">
           {CONVERSATION_MODES.find((m) => m.id === mode)?.title}
         </span>{' '}
         · Format:{' '}
-        <span className="text-neutral-950 dark:text-white font-medium capitalize">
+        <span className="text-ink font-medium capitalize">
           {callMode}
         </span>
       </p>
       <button
         type="button"
         onClick={onStart}
-        className="mt-6 inline-flex items-center gap-2 rounded-lg bg-blue-600 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-700 transition-colors cursor-pointer"
+        className="ui-primary mt-6 gap-2 px-6"
       >
         <span>Start matching</span>
       </button>
@@ -62,17 +62,17 @@ export function SearchingStage({ countryFilter, mode, onCancel }: SearchingStage
       className="max-w-md text-center px-6 py-12"
     >
       <SearchingSignalGraphic />
-      <h2 className="font-display text-xl font-bold text-neutral-950 dark:text-white">
+      <h2 className="font-display text-xl font-bold text-ink">
         Looking for a match…
       </h2>
-      <p role="status" className="mt-2 text-sm text-neutral-600 dark:text-neutral-300">
+      <p role="status" className="mt-2 text-sm text-muted">
         Searching {countryFilter === 'Anywhere' ? 'worldwide' : countryFilter} for{' '}
         {CONVERSATION_MODES.find((m) => m.id === mode)?.title}.
       </p>
       <button
         type="button"
         onClick={onCancel}
-        className="mt-6 rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-100 dark:bg-white/5 px-4 py-2 text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:bg-neutral-200 dark:hover:bg-white/10 cursor-pointer"
+        className="mt-6 rounded-lg border border-field-line bg-subtle px-4 py-2 text-xs font-medium text-ink hover:bg-hover cursor-pointer"
       >
         Cancel search
       </button>
@@ -83,16 +83,16 @@ export function SearchingStage({ countryFilter, mode, onCancel }: SearchingStage
 export function DisconnectedStage({ onStart }: { onStart: () => void }) {
   return (
     <div className="max-w-md text-center px-6 py-12">
-      <h2 className="font-display text-xl font-bold text-neutral-950 dark:text-white">
+      <h2 className="font-display text-xl font-bold text-ink">
         Session ended
       </h2>
-      <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-300">
+      <p className="mt-2 text-sm text-muted">
         Rate your last conversation in the sidebar or start a new match anytime.
       </p>
       <button
         type="button"
         onClick={onStart}
-        className="mt-6 inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 transition-colors cursor-pointer"
+        className="ui-primary mt-6 gap-2 px-5"
       >
         <span>Find next match</span>
       </button>

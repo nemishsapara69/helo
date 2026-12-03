@@ -44,6 +44,8 @@ export interface PublicProfileDTO {
   created_at: string;
 }
 
+export type CommunityProfileDTO = Pick<PublicProfileDTO, 'slug' | 'display_name' | 'country' | 'avatar'>;
+
 export interface StoryDTO {
   id: string;
   author_name: string;

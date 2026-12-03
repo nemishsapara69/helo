@@ -45,6 +45,8 @@ test.describe('authentication', () => {
 });
 
 test('home matching preserves the selected mode through the login redirect', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.route('**/api/users/community/recent', (route) => route.fulfill({ json: { profiles: [] } }));
   await page.goto('/');
   await page.getByRole('button', { name: /^Sofia/ }).click();
   await expect(page).toHaveURL(/\/login\?/);

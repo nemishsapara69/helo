@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useId, useRef } from 'react';
 import { INTERESTS } from '@shared/constants';
 
 interface InterestsDrawerProps {
@@ -9,39 +10,64 @@ interface InterestsDrawerProps {
 }
 
 export function InterestsDrawer({ interests, onToggle, onClose }: InterestsDrawerProps) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const headingId = useId();
+  const descriptionId = useId();
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    dialog?.showModal();
+    return () => dialog?.close();
+  }, []);
+
+  function dismiss() {
+    dialogRef.current?.close();
+    onClose();
+  }
+
   return (
-    <div className="rounded-lg border border-neutral-200 dark:border-white/10 bg-neutral-50 dark:bg-[#0E0A1C] p-3">
-      <div className="flex items-center justify-between mb-2">
-        <p className="text-xs font-medium text-neutral-700 dark:text-neutral-300">
-          Select up to 5 interests for smarter matching ({interests.length}/5)
-        </p>
-        <button
-          type="button"
-          onClick={onClose}
-          className="text-xs text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white cursor-pointer"
-        >
-          Done
-        </button>
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={headingId}
+      aria-describedby={descriptionId}
+      onCancel={(event) => { event.preventDefault(); dismiss(); }}
+      onClick={(event) => { if (event.target === event.currentTarget) dismiss(); }}
+      className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-xl overflow-y-auto rounded-2xl border border-line bg-panel/90 p-0 text-ink shadow-2xl backdrop-blur-xl backdrop:bg-black/25 backdrop:backdrop-blur-sm"
+    >
+      <div className="p-4 sm:p-6">
+        <div className="mb-4 flex items-start justify-between gap-3">
+          <div>
+            <h2 id={headingId} className="text-base font-semibold">Interests</h2>
+            <p id={descriptionId} className="mt-1 text-sm text-muted">
+              Choose up to 5 interests for better matches. <span aria-live="polite">{interests.length}/5 selected</span>
+            </p>
+          </div>
+          <button type="button" onClick={dismiss} className="ui-primary min-h-9 shrink-0">
+            Done
+          </button>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {INTERESTS.map((item) => {
+            const selected = interests.includes(item);
+            return (
+              <button
+                key={item}
+                type="button"
+                onClick={() => onToggle(item)}
+                aria-pressed={selected}
+                aria-disabled={!selected && interests.length >= 5}
+                className={`min-h-9 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors ${
+                  selected
+                    ? 'cursor-pointer border-action bg-action text-on-action'
+                    : 'cursor-pointer border-line bg-panel text-ink hover:bg-hover aria-disabled:cursor-not-allowed aria-disabled:bg-subtle aria-disabled:text-muted'
+                }`}
+              >
+                {item}
+              </button>
+            );
+          })}
+        </div>
       </div>
-      <div className="flex flex-wrap gap-1.5">
-        {INTERESTS.map((item) => {
-          const selected = interests.includes(item);
-          return (
-            <button
-              key={item}
-              type="button"
-              onClick={() => onToggle(item)}
-              className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
-                selected
-                  ? 'border-blue-600 bg-blue-600 text-white'
-                  : 'border-neutral-200 dark:border-white/10 bg-white dark:bg-white/5 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-white/10'
-              }`}
-            >
-              {item}
-            </button>
-          );
-        })}
-      </div>
-    </div>
+    </dialog>
   );
 }

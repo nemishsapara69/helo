@@ -48,7 +48,7 @@ export function StageViewport({
   onCancelSearch,
 }: StageViewportProps) {
   return (
-    <div className="relative flex-1 overflow-hidden rounded-xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-[#17151D] flex items-center justify-center transition-colors min-h-[300px]">
+    <div className="relative flex-1 overflow-hidden ui-card flex items-center justify-center transition-colors min-h-[288px]">
       {/* Remote Video element */}
       <video
         ref={remoteVideoRef}
@@ -65,13 +65,13 @@ export function StageViewport({
       {isInActiveSession && (!hasRemoteStream || negotiatedCallMode !== 'video') && partner && (
         <div className="flex flex-col items-center text-center px-6 py-10">
           <PersonAvatar name={partner.display_name} src={partner.avatar} size="xl" />
-          <h2 className="mt-4 font-display text-xl font-bold text-neutral-950 dark:text-white">
+          <h2 className="mt-4 font-display text-xl font-bold text-ink">
             {partner.display_name}
           </h2>
-          <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
+          <p className="mt-1 text-sm text-muted">
             {partner.age} · {partner.country} · Trust {partner.trust_score}%
           </p>
-          <p className="mt-3 text-xs text-neutral-600 dark:text-neutral-300">
+          <p className="mt-3 text-xs text-muted">
             {negotiatedCallMode === 'text'
               ? 'Text chat session active'
               : negotiatedCallMode === 'audio'
@@ -119,7 +119,7 @@ export function StageViewport({
 
           {/* Speed Round Countdown Timer */}
           {speedTimer !== null && (
-            <div className="rounded-lg bg-black/80 backdrop-blur-md border border-blue-500/40 px-3.5 py-2 font-mono text-sm font-semibold text-blue-400 tabular-nums">
+            <div className="rounded-lg bg-black/80 backdrop-blur-md border border-field-line px-3.5 py-2 font-mono text-sm font-semibold text-blue-400 tabular-nums">
               Speed Round: {speedTimer}s
             </div>
           )}
@@ -134,15 +134,15 @@ export function StageViewport({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-            className="absolute top-20 left-3 right-3 mx-auto max-w-lg rounded-lg border border-neutral-200 dark:border-white/15 bg-white/95 dark:bg-[#0E0A1C]/90 backdrop-blur-md p-3.5 flex items-start justify-between gap-3 shadow-md"
+            className="absolute top-20 left-3 right-3 mx-auto max-w-lg rounded-lg border border-line bg-panel backdrop-blur-md p-3.5 flex items-start justify-between gap-3 shadow-md"
           >
             <div className="flex items-start gap-2.5">
-              <Sparkles className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
+              <Sparkles className="w-4 h-4 text-accent shrink-0 mt-0.5" />
               <div>
-                <p className="text-[11px] font-medium text-blue-600 dark:text-blue-400">
+                <p className="text-[11px] font-medium text-accent">
                   Icebreaker prompt
                 </p>
-                <p className="mt-0.5 text-sm text-neutral-900 dark:text-neutral-100">
+                <p className="mt-0.5 text-sm text-ink">
                   {icebreaker}
                 </p>
               </div>
@@ -151,7 +151,7 @@ export function StageViewport({
               type="button"
               onClick={onDismissIcebreaker}
               aria-label="Dismiss icebreaker"
-              className="text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white shrink-0 cursor-pointer"
+              className="text-muted hover:text-ink shrink-0 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -161,7 +161,7 @@ export function StageViewport({
 
       {/* Bottom-Left Local Video Preview */}
       <div
-        className={`absolute bottom-3 left-3 w-36 sm:w-44 aspect-video overflow-hidden rounded-lg border border-neutral-300 dark:border-white/20 bg-neutral-100 dark:bg-[#0E0A1C] shadow-lg ${
+        className={`absolute bottom-3 left-3 w-36 sm:w-44 aspect-video overflow-hidden rounded-lg border border-field-line bg-subtle shadow-lg ${
           callMode === 'video' ? 'block' : 'hidden'
         }`}
       >
@@ -173,7 +173,7 @@ export function StageViewport({
           className={`w-full h-full object-cover ${camEnabled ? 'block' : 'hidden'}`}
         />
         {!camEnabled && (
-          <div className="w-full h-full flex items-center justify-center text-xs text-neutral-500 dark:text-neutral-400">
+          <div className="w-full h-full flex items-center justify-center text-xs text-muted">
             Camera off
           </div>
         )}

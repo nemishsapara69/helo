@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import Image from 'next/image';
 import { Providers } from './providers';
 import { SiteIntro } from '@/components/layout/SiteIntro';
+import { initializeTheme } from '@/features/theme/theme';
 import '@/styles/index.css';
 
 const title = 'Helo — Meet New People, Instantly';
@@ -18,8 +19,9 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
-      <body className="bg-white dark:bg-[#0E0A1C] text-neutral-900 dark:text-neutral-100 antialiased">
+    <html lang="en" suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: initializeTheme }} /></head>
+      <body className="bg-canvas text-ink antialiased">
         <SiteIntro />
         <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 flex items-center justify-center overflow-hidden">
           <Image src="/brand/logo.png" width={540} height={650} alt="" loading="eager" unoptimized className="h-[min(70vh,650px)] w-auto object-contain opacity-[0.035] mix-blend-multiply dark:mix-blend-screen" />

@@ -12,16 +12,21 @@ export async function joinQueueHandler(
   socket: Socket,
   payload: JoinQueuePayload
 ): Promise<void> {
-  removeFromQueue(socket.id);
-  endSessionForSocket(io, socket.id, 'requeued');
-
   const token = payload?.token ?? (socket.handshake.auth?.token as string | undefined);
   const user = await resolveSocketUser(token);
 
-  if (user?.banned) {
+  if (!user) {
+    socket.emit('queue-error', { error: 'Log in to start matching.' });
+    return;
+  }
+
+  if (user.banned) {
     socket.emit('queue-error', { error: 'Account suspended for safety violations.' });
     return;
   }
+
+  removeFromQueue(socket.id);
+  endSessionForSocket(io, socket.id, 'requeued');
 
   const entry = await buildQueueEntry(socket, payload ?? {}, user);
   const match = findBestMatch(entry);

@@ -8,10 +8,10 @@ export function SignupForm({ form }: { form: AuthForms }) {
   return (
     <>
       <div>
-        <h1 className="font-display text-2xl font-bold text-neutral-950 dark:text-white">
+        <h1 className="font-display text-3xl font-bold tracking-tight text-ink">
           Join Helo
         </h1>
-        <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-300">
+        <p className="mt-2 text-base leading-relaxed text-muted">
           Adults 18+ only. Date of birth is verified under DPDP Act guidelines without ID uploads.
         </p>
       </div>
@@ -21,7 +21,7 @@ export function SignupForm({ form }: { form: AuthForms }) {
         <div>
           <label
             htmlFor="avatar-upload"
-            className="inline-block rounded-lg border border-neutral-300 dark:border-white/15 px-3 py-1.5 text-xs font-semibold text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-white/5 cursor-pointer"
+            className="inline-block rounded-lg border border-field-line px-3 py-1.5 text-xs font-semibold text-ink hover:bg-hover cursor-pointer"
           >
             Upload avatar (optional)
           </label>
@@ -32,7 +32,7 @@ export function SignupForm({ form }: { form: AuthForms }) {
             onChange={form.handleAvatarUpload}
             className="hidden"
           />
-          <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+          <p className="mt-1 text-xs text-muted">
             PNG or JPG up to 200 KB
           </p>
         </div>
@@ -42,7 +42,7 @@ export function SignupForm({ form }: { form: AuthForms }) {
         <div>
           <label
             htmlFor="signup-name"
-            className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1"
+            className="block text-sm font-medium text-ink mb-1"
           >
             Display name
           </label>
@@ -54,14 +54,14 @@ export function SignupForm({ form }: { form: AuthForms }) {
             maxLength={40}
             value={form.displayName}
             onChange={(e) => form.setDisplayName(e.target.value)}
-            className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-white dark:bg-[#0E0A1C] px-3.5 py-2 text-sm text-neutral-900 dark:text-white focus:border-blue-600 focus:outline-none"
+            className="ui-field w-full"
             placeholder="Maya Lin"
           />
         </div>
         <div>
           <label
             htmlFor="signup-dob"
-            className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1"
+            className="block text-sm font-medium text-ink mb-1"
           >
             Date of birth (18+)
           </label>
@@ -71,7 +71,7 @@ export function SignupForm({ form }: { form: AuthForms }) {
             required
             value={form.dob}
             onChange={(e) => form.setDob(e.target.value)}
-            className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-white dark:bg-[#0E0A1C] px-3.5 py-2 text-sm text-neutral-900 dark:text-white focus:border-blue-600 focus:outline-none"
+            className="ui-field w-full"
           />
         </div>
       </div>
@@ -79,7 +79,7 @@ export function SignupForm({ form }: { form: AuthForms }) {
       <div>
         <label
           htmlFor="signup-country"
-          className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1"
+          className="block text-sm font-medium text-ink mb-1"
         >
           Country
         </label>
@@ -87,7 +87,7 @@ export function SignupForm({ form }: { form: AuthForms }) {
           id="signup-country"
           value={form.country}
           onChange={(e) => form.setCountry(e.target.value)}
-          className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-white dark:bg-[#0E0A1C] px-3 py-2 text-sm text-neutral-900 dark:text-white focus:border-blue-600 focus:outline-none"
+          className="ui-field w-full"
         >
           {COUNTRIES.filter((c) => c !== 'Anywhere').map((c) => (
             <option key={c} value={c}>
@@ -100,7 +100,7 @@ export function SignupForm({ form }: { form: AuthForms }) {
       <div>
         <label
           htmlFor="signup-email"
-          className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1"
+          className="block text-sm font-medium text-ink mb-1"
         >
           Email address
         </label>
@@ -110,7 +110,7 @@ export function SignupForm({ form }: { form: AuthForms }) {
           required
           value={form.signupEmail}
           onChange={(e) => form.setSignupEmail(e.target.value)}
-          className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-white dark:bg-[#0E0A1C] px-3.5 py-2 text-sm text-neutral-900 dark:text-white focus:border-blue-600 focus:outline-none"
+          className="ui-field w-full"
           placeholder="maya@example.com"
         />
       </div>
@@ -118,27 +118,28 @@ export function SignupForm({ form }: { form: AuthForms }) {
       <div>
         <label
           htmlFor="signup-password"
-          className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1"
+          className="block text-sm font-medium text-ink mb-1"
         >
           Password (8+ characters)
         </label>
         <input
           id="signup-password"
           type="password"
+          autoComplete="new-password"
           required
           minLength={8}
           value={form.signupPassword}
           onChange={(e) => form.setSignupPassword(e.target.value)}
-          className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-white dark:bg-[#0E0A1C] px-3.5 py-2 text-sm text-neutral-900 dark:text-white focus:border-blue-600 focus:outline-none"
+          className="ui-field w-full"
         />
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">
+          <label className="block text-sm font-medium text-ink mb-1">
             Gender
           </label>
-          <div className="flex rounded-lg border border-neutral-300 dark:border-white/15 p-0.5 bg-neutral-50 dark:bg-[#0E0A1C]">
+          <div className="flex rounded-lg border border-field-line p-0.5 bg-canvas">
             {(['male', 'female', 'non-binary'] as const).map((g) => (
               <button
                 key={g}
@@ -146,8 +147,8 @@ export function SignupForm({ form }: { form: AuthForms }) {
                 onClick={() => form.setGender(g)}
                 className={`flex-1 rounded-md py-1.5 text-xs font-medium capitalize transition-colors cursor-pointer ${
                   form.gender === g
-                    ? 'bg-white dark:bg-white/15 text-neutral-950 dark:text-white shadow-sm'
-                    : 'text-neutral-600 dark:text-neutral-400'
+                    ? 'bg-panel text-ink shadow-sm'
+                    : 'text-muted'
                 }`}
               >
                 {g}
@@ -159,7 +160,7 @@ export function SignupForm({ form }: { form: AuthForms }) {
         <div>
           <label
             htmlFor="signup-lang"
-            className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1"
+            className="block text-sm font-medium text-ink mb-1"
           >
             Preferred language
           </label>
@@ -167,7 +168,7 @@ export function SignupForm({ form }: { form: AuthForms }) {
             id="signup-lang"
             value={form.language}
             onChange={(e) => form.setLanguage(e.target.value)}
-            className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-white dark:bg-[#0E0A1C] px-3 py-2 text-sm text-neutral-900 dark:text-white focus:border-blue-600 focus:outline-none"
+            className="ui-field w-full"
           >
             {PREFERRED_SIGNUP_LANGUAGES.map((l) => (
               <option key={l.code} value={l.code}>

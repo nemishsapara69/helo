@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { CONVERSATION_MODES, INTERESTS } from '@shared/constants';
 import type { UserProfile } from '@/lib/api';
-import type { CallMode } from './types';
 
 export function useChatPreferences(user: UserProfile | null) {
   const searchParams = useSearchParams();
@@ -27,7 +26,6 @@ export function useChatPreferences(user: UserProfile | null) {
   }, [searchParams, user?.interests]);
 
   const [mode, setMode] = useState(initialMode);
-  const [callMode, setCallMode] = useState<CallMode>('video');
   const [genderFilter, setGenderFilter] = useState<'everyone' | 'male' | 'female'>('everyone');
   const [countryFilter, setCountryFilter] = useState('Anywhere');
   const [language, setLanguage] = useState(user?.language || 'en');
@@ -48,8 +46,7 @@ export function useChatPreferences(user: UserProfile | null) {
   return {
     mode,
     setMode,
-    callMode,
-    setCallMode,
+    callMode: 'video' as const,
     genderFilter,
     setGenderFilter,
     countryFilter,

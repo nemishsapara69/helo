@@ -71,17 +71,17 @@ export function CallControls({
   if (!hasCamera) cameraLabel = canRetryCamera ? 'Enable camera' : 'Camera unavailable';
 
   return (
-    <div className="rounded-xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-[#17151D] px-4 py-3 flex flex-wrap items-center justify-between gap-3 transition-colors">
+    <div className="ui-card px-4 py-3 flex flex-wrap items-center justify-between gap-3 transition-colors">
       <div className="flex items-center gap-2">
         <button
           type="button"
           onClick={onToggleMic}
           aria-label={micLabel}
           disabled={isRequestingMedia || (!hasMic && !canRetryMic)}
-          className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 ${
+          className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors cursor-pointer disabled:cursor-not-allowed ui-disabled ${
             micEnabled
-              ? 'border-neutral-300 dark:border-white/15 bg-neutral-50 dark:bg-white/5 text-neutral-800 dark:text-white hover:bg-neutral-100 dark:hover:bg-white/10'
-              : 'border-red-500/40 bg-red-50 dark:bg-red-500/20 text-red-700 dark:text-red-200'
+              ? 'border-field-line bg-subtle text-ink hover:bg-hover'
+              : 'border-danger bg-danger-soft text-danger'
           }`}
         >
           {micEnabled ? <Mic className="w-4 h-4" /> : <MicOff className="w-4 h-4" />}
@@ -93,10 +93,10 @@ export function CallControls({
           onClick={onToggleCam}
           aria-label={cameraLabel}
           disabled={isRequestingMedia || (!hasCamera && !canRetryCamera)}
-          className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 ${
+          className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors cursor-pointer disabled:cursor-not-allowed ui-disabled ${
             camEnabled
-              ? 'border-neutral-300 dark:border-white/15 bg-neutral-50 dark:bg-white/5 text-neutral-800 dark:text-white hover:bg-neutral-100 dark:hover:bg-white/10'
-              : 'border-red-500/40 bg-red-50 dark:bg-red-500/20 text-red-700 dark:text-red-200'
+              ? 'border-field-line bg-subtle text-neutral-800 dark:text-white hover:bg-hover'
+              : 'border-danger bg-danger-soft text-danger'
           }`}
         >
           {camEnabled ? <Camera className="w-4 h-4" /> : <CameraOff className="w-4 h-4" />}
@@ -107,9 +107,9 @@ export function CallControls({
           type="button"
           onClick={onRequestIcebreaker}
           disabled={icebreakerLoading}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50 dark:bg-white/5 px-3 py-2 text-xs font-medium text-neutral-800 dark:text-neutral-100 hover:bg-neutral-100 dark:hover:bg-white/10 disabled:opacity-60 cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-field-line bg-subtle px-3 py-2 text-xs font-medium text-ink hover:bg-hover ui-disabled cursor-pointer"
         >
-          <Sparkles className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+          <Sparkles className="w-4 h-4 text-accent" />
           <span>{icebreakerLoading ? 'Thinking…' : 'Icebreaker'}</span>
         </button>
 
@@ -118,7 +118,7 @@ export function CallControls({
             type="button"
             disabled={friendSent}
             onClick={onFriendAction}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-blue-500/40 bg-blue-50 dark:bg-blue-600/20 px-3 py-2 text-xs font-medium text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-600/30 disabled:opacity-60 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-field-line bg-accent-soft px-3 py-2 text-xs font-medium text-accent hover:bg-hover ui-disabled cursor-pointer"
           >
             <UserPlus className="w-4 h-4" />
             <span>{friendSent ? 'Friends ✓' : friendReceived ? 'Accept friend' : 'Add friend'}</span>
@@ -130,7 +130,7 @@ export function CallControls({
         <button
           type="button"
           onClick={onNext}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-action px-4 py-2 text-xs font-semibold text-white hover:bg-action-hover transition-colors cursor-pointer"
         >
           <SkipForward className="w-4 h-4" />
           <span>Next</span>
@@ -140,9 +140,9 @@ export function CallControls({
           type="button"
           onClick={onReport}
           disabled={!canReport}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50 dark:bg-white/5 px-3 py-2 text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-white/10 disabled:opacity-40 cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-field-line bg-subtle px-3 py-2 text-xs font-medium text-ink hover:bg-hover ui-disabled cursor-pointer"
         >
-          <Flag className="w-4 h-4 text-amber-500 dark:text-amber-400" />
+          <Flag className="w-4 h-4 text-warning" />
           <span className="hidden sm:inline">Report</span>
         </button>
 
@@ -150,9 +150,9 @@ export function CallControls({
           type="button"
           onClick={onBlock}
           disabled={!isInActiveSession}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50 dark:bg-white/5 px-3 py-2 text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-white/10 disabled:opacity-40 cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-field-line bg-subtle px-3 py-2 text-xs font-medium text-ink hover:bg-hover ui-disabled cursor-pointer"
         >
-          <Ban className="w-4 h-4 text-red-500 dark:text-red-400" />
+          <Ban className="w-4 h-4 text-danger" />
           <span className="hidden sm:inline">Block</span>
         </button>
 
@@ -160,7 +160,7 @@ export function CallControls({
           type="button"
           onClick={onEnd}
           disabled={chatState === 'idle' || chatState === 'disconnected'}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-40 cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-danger-action px-3.5 py-2 text-xs font-semibold text-white hover:bg-danger-hover ui-disabled cursor-pointer"
         >
           <PhoneOff className="w-4 h-4" />
           <span>End</span>

@@ -6,13 +6,9 @@ const startIntro = `
     const intro = document.currentScript.previousElementSibling;
     if (typeof intro.showModal !== 'function') return;
 
-    try {
-      const key = 'helo:intro-seen';
-      if (localStorage.getItem(key)) return;
-      localStorage.setItem(key, '1');
-    } catch {
-      return;
-    }
+    const navigation = performance.getEntriesByType('navigation')[0];
+    const type = navigation?.type ?? performance.navigation?.type;
+    if (type !== undefined && type !== 'navigate' && type !== 0) return;
 
     intro.showModal();
     const duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1200 : 4900;

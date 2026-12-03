@@ -26,40 +26,7 @@ export function ModeExplorer({ selectedMode, onSelectMode, onTry }: ModeExplorer
           </p>
         </div>
 
-        <div
-          role="tablist"
-          aria-label="Conversation modes"
-          className="flex flex-wrap gap-2 pb-6 border-b border-neutral-200 dark:border-white/10"
-        >
-          {CONVERSATION_MODES.map((mode) => {
-            const active = mode.id === selectedMode;
-            return (
-              <button
-                key={mode.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => onSelectMode(mode.id)}
-                className={`relative rounded-lg px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap cursor-pointer ${
-                  active
-                    ? 'text-white'
-                    : 'bg-neutral-100 dark:bg-white/5 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-white/10'
-                }`}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="home-mode-pill"
-                    transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                    className="absolute inset-0 rounded-lg bg-neutral-900 dark:bg-blue-600"
-                  />
-                )}
-                <span className="relative z-10">{mode.title}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-7 space-y-5">
             <AnimatePresence mode="wait">
               <motion.div
@@ -96,13 +63,12 @@ export function ModeExplorer({ selectedMode, onSelectMode, onTry }: ModeExplorer
 
           <div className="lg:col-span-5 grid grid-cols-1 gap-3">
             {CONVERSATION_MODES.map((mode, idx) => (
-              <motion.button
+              <button
                 key={mode.id}
                 type="button"
-                whileHover={{ y: -1 }}
-                transition={{ duration: 0.14 }}
+                aria-pressed={mode.id === selectedMode}
                 onClick={() => onSelectMode(mode.id)}
-                className={`flex items-center justify-between rounded-xl border p-4 text-left transition-colors cursor-pointer ${
+                className={`hover-zoom [--hover-zoom:1.025] flex items-center justify-between rounded-xl border p-4 text-left transition-colors cursor-pointer ${
                   mode.id === selectedMode
                     ? 'border-blue-600 bg-blue-50/50 dark:bg-blue-600/15'
                     : 'border-neutral-200 dark:border-white/10 bg-white dark:bg-[#17151D] hover:border-neutral-300 dark:hover:border-white/25'
@@ -119,7 +85,7 @@ export function ModeExplorer({ selectedMode, onSelectMode, onTry }: ModeExplorer
                 <span className="text-xs text-neutral-500 dark:text-neutral-400">
                   {mode.id === 'speed_round' ? '60s timer' : 'Instant match'}
                 </span>
-              </motion.button>
+              </button>
             ))}
           </div>
         </div>

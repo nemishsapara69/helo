@@ -7,6 +7,7 @@ import { SignupForm } from './SignupForm';
 import { SignupInterests } from './SignupInterests';
 import { SignupConsent } from './SignupConsent';
 import { ForgotPasswordForm } from './ForgotPasswordForm';
+import { GoogleSignIn } from './GoogleSignIn';
 import { useAuthForms, type AuthTab } from './useAuthForms';
 
 const TABS: Array<{ id: Exclude<AuthTab, 'forgot'>; label: string }> = [
@@ -24,21 +25,21 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-neutral-50 dark:bg-[#0E0A1C] text-neutral-900 dark:text-neutral-100 transition-colors">
+    <div className="auth-palette min-h-dvh flex flex-col bg-canvas text-ink transition-colors">
       <Header />
-      <main className="flex-1 mx-auto w-full max-w-xl px-4 sm:px-6 py-12">
-        <div className="rounded-xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-[#17151D] p-6 sm:p-8">
-          <div className="flex items-center gap-1 rounded-lg bg-neutral-100 dark:bg-[#0E0A1C] p-1 mb-6">
+      <main className="flex-1 mx-auto w-full max-w-[36rem] px-4 py-8 sm:px-6 sm:py-14">
+        <div className="ui-card p-4 sm:p-8">
+          <div className="flex items-center gap-1 rounded-xl bg-subtle p-1 mb-7">
             {TABS.map((tab) => (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => switchTab(tab.id)}
                 aria-pressed={form.tab === tab.id}
-                className={`flex-1 rounded-md py-2 text-sm font-semibold transition-colors cursor-pointer ${
+                className={`min-h-11 flex-1 rounded-lg px-2 text-sm font-semibold transition-colors cursor-pointer ${
                   form.tab === tab.id
-                    ? 'bg-white dark:bg-white/15 text-neutral-950 dark:text-white shadow-sm'
-                    : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
+                    ? 'bg-panel text-accent shadow-sm'
+                    : 'text-muted hover:bg-hover hover:text-ink'
                 }`}
               >
                 {tab.label}
@@ -49,14 +50,14 @@ export function LoginPage() {
           {form.error && (
             <div
               role="alert"
-              className="mb-5 rounded-lg border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/15 px-4 py-3 text-sm text-red-700 dark:text-red-300"
+              className="mb-5 rounded-lg border border-danger bg-danger-soft px-4 py-3 text-sm text-danger"
             >
               {form.error}
             </div>
           )}
 
           {form.notice && (
-            <div role="status" className="mb-5 rounded-lg border border-blue-200 dark:border-blue-500/30 bg-blue-50 dark:bg-blue-500/15 px-4 py-3 text-sm text-blue-800 dark:text-blue-200">
+            <div role="status" className="mb-5 rounded-lg border border-line bg-accent-soft px-4 py-3 text-sm text-accent">
               {form.notice}
             </div>
           )}
@@ -72,6 +73,7 @@ export function LoginPage() {
           )}
 
           {form.tab === 'forgot' && <ForgotPasswordForm form={form} />}
+          {form.tab !== 'forgot' && <GoogleSignIn destination={form.from} />}
         </div>
       </main>
       <Footer />

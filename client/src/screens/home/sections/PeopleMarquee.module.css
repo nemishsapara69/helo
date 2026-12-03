@@ -1,0 +1,108 @@
+.viewport {
+  overflow: clip;
+}
+
+.track,
+.group {
+  display: flex;
+  width: max-content;
+}
+
+.track {
+  animation: scroll-people 30s linear infinite;
+}
+
+.group {
+  gap: 0.625rem;
+  padding: 0.875rem 0.625rem 0.875rem 0;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  width: 5.75rem;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 0.875rem;
+  background: var(--card);
+  color: var(--ink);
+  padding: 0.625rem 0.5rem;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 220ms ease, background-color 150ms ease, box-shadow 220ms ease;
+}
+
+.name,
+.country {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name {
+  margin-top: 0.375rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.country {
+  font-size: 0.75rem;
+  color: color-mix(in srgb, var(--ink) 75%, transparent);
+}
+
+.arrival {
+  animation: reveal-person 360ms ease both;
+}
+
+.viewport:focus-within .track {
+  animation-play-state: paused;
+}
+
+.viewport:has(:focus-visible) {
+  overflow-x: auto;
+}
+
+.viewport:has(:focus-visible) .track {
+  animation: none;
+}
+
+.viewport:has(:focus-visible) .copy {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .viewport:hover .track {
+    animation-play-state: paused;
+  }
+
+  .card:has(+ .card:hover),
+  .card:hover + .card {
+    z-index: 1;
+    transform: scale(1.04);
+  }
+
+  .card:hover {
+    z-index: 2;
+    transform: scale(1.11);
+    box-shadow: 0 5px 16px color-mix(in srgb, var(--ink) 11%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viewport { overflow-x: auto; }
+  .track, .arrival { animation: none; }
+  .copy { display: none; }
+  .card { transform: none !important; }
+}
+
+@keyframes scroll-people {
+  to { transform: translateX(-50%); }
+}
+
+@keyframes reveal-person {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

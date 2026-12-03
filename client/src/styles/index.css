@@ -1,16 +1,128 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+@theme inline {
+  --color-canvas: var(--ui-canvas);
+  --color-panel: var(--ui-panel);
+  --color-subtle: var(--ui-subtle);
+  --color-hover: var(--ui-hover);
+  --color-field: var(--ui-field);
+  --color-line: var(--ui-line);
+  --color-field-line: var(--ui-field-line);
+  --color-ink: var(--ui-ink);
+  --color-muted: var(--ui-muted);
+  --color-accent: var(--ui-accent);
+  --color-accent-soft: var(--ui-accent-soft);
+  --color-action: var(--ui-action);
+  --color-action-hover: var(--ui-action-hover);
+  --color-on-action: #fff;
+  --color-focus: var(--ui-focus);
+  --color-danger: var(--ui-danger);
+  --color-danger-soft: var(--ui-danger-soft);
+  --color-danger-action: #b42334;
+  --color-danger-hover: #951b2a;
+  --color-warning: var(--ui-warning);
+  --color-warning-soft: var(--ui-warning-soft);
+}
+
 @layer base {
   :root {
+    color-scheme: light;
+    --ui-canvas: #f7f7fc;
+    --ui-panel: #ffffff;
+    --bg: #f8f9f3;
+    --ink: #14143e;
+    --accent: #1d4ed8;
+    --accent-soft: #e8edff;
+    --card: #ffffff;
+    --line: rgba(20, 20, 62, 0.10);
+    --accent-on-white-bg: var(--accent);
+    --accent-on-white-hover: color-mix(in srgb, var(--accent-on-white-bg) 88%, black);
+    --ui-subtle: #eeeef7;
+    --ui-hover: #e4e5f5;
+    --ui-field: #ffffff;
+    --ui-line: #d9daea;
+    --ui-field-line: #777b95;
+    --ui-ink: #171832;
+    --ui-muted: #535875;
+    --ui-accent: #343ab4;
+    --ui-accent-soft: #ececff;
+    --ui-action: #3d43bd;
+    --ui-action-hover: #303598;
+    --ui-focus: #3d43bd;
+    --ui-danger: #a22035;
+    --ui-danger-soft: #fce9ee;
+    --ui-warning: #77440a;
+    --ui-warning-soft: #fff1d6;
     --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
     --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   }
 
+  :root.dark {
+    color-scheme: dark;
+    --ui-canvas: #100d20;
+    --ui-panel: #1b172d;
+    --bg: #0e0e24;
+    --ink: #f8f9f3;
+    --accent: #5b8cff;
+    --accent-soft: rgba(91, 140, 255, 0.15);
+    --card: #17173a;
+    --line: rgba(255, 255, 255, 0.10);
+    --accent-on-white-bg: color-mix(in srgb, var(--accent) 75%, black);
+    --ui-subtle: #25213c;
+    --ui-hover: #322c4a;
+    --ui-field: #161327;
+    --ui-line: #3b3555;
+    --ui-field-line: #837c9e;
+    --ui-ink: #f5f3ff;
+    --ui-muted: #bbb6d1;
+    --ui-accent: #b8baff;
+    --ui-accent-soft: #302953;
+    --ui-action: #555bd3;
+    --ui-action-hover: #484ec0;
+    --ui-focus: #b8baff;
+    --ui-danger: #ffabb7;
+    --ui-danger-soft: #431d33;
+    --ui-warning: #ffcd83;
+    --ui-warning-soft: #3a2a22;
+  }
+
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+  }
+
+  .auth-palette {
+    --ui-canvas: var(--color-neutral-50);
+    --ui-panel: #fff;
+    --ui-subtle: var(--color-neutral-100);
+    --ui-hover: var(--color-neutral-200);
+    --ui-field: #fff;
+    --ui-line: var(--color-neutral-200);
+    --ui-field-line: var(--color-neutral-500);
+    --ui-ink: var(--color-neutral-900);
+    --ui-muted: var(--color-neutral-600);
+    --ui-accent: var(--color-blue-700);
+    --ui-accent-soft: var(--color-blue-50);
+    --ui-action: var(--color-blue-600);
+    --ui-action-hover: var(--color-blue-700);
+    --ui-focus: var(--color-blue-600);
+  }
+
+  .dark .auth-palette {
+    --ui-canvas: #0e0a1c;
+    --ui-panel: #17151d;
+    --ui-subtle: #0e0a1c;
+    --ui-hover: rgb(255 255 255 / 12%);
+    --ui-field: #0e0a1c;
+    --ui-line: rgb(255 255 255 / 10%);
+    --ui-field-line: var(--color-neutral-500);
+    --ui-ink: var(--color-neutral-100);
+    --ui-muted: var(--color-neutral-300);
+    --ui-accent: var(--color-blue-400);
+    --ui-accent-soft: rgb(59 130 246 / 15%);
+    --ui-focus: var(--color-blue-300);
   }
 
   h1, h2, h3, h4, .font-display {
@@ -26,6 +138,13 @@
   font-variant-numeric: tabular-nums;
 }
 
+html[data-theme-switching],
+html[data-theme-switching] *,
+html[data-theme-switching] *::before,
+html[data-theme-switching] *::after {
+  transition: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -37,11 +156,141 @@
 
 @layer base {
   :focus-visible {
-    outline: 2px solid #2563eb;
+    outline: 2px solid var(--ui-focus);
     outline-offset: 3px;
   }
 
-  .dark :focus-visible {
-    outline-color: #93c5fd;
+  :where(input, select, textarea) {
+    accent-color: var(--ui-action);
+  }
+}
+
+@layer components {
+  .ui-card {
+    @apply rounded-2xl border border-line bg-panel text-ink;
+  }
+
+  .ui-field {
+    @apply min-h-11 rounded-lg border border-field-line bg-field px-3 text-base text-ink placeholder:text-muted focus:border-accent;
+  }
+
+  .ui-field:user-invalid,
+  .ui-field[aria-invalid="true"] {
+    @apply border-danger;
+  }
+
+  .ui-primary {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg bg-action px-4 text-sm font-semibold text-on-action hover:bg-action-hover;
+  }
+
+  .ui-primary:disabled,
+  .ui-disabled:disabled {
+    @apply cursor-not-allowed border-line bg-subtle text-muted;
+  }
+
+  .helo-navbar {
+    background: color-mix(in srgb, var(--bg) 80%, transparent);
+    border-color: var(--line);
+    color: var(--ink);
+  }
+
+  .helo-navbar[data-scrolled="true"] {
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--ink) 7%, transparent);
+  }
+
+  .helo-navbar :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .nav-item, .nav-login, .nav-menu-item, .nav-icon-button {
+    @apply inline-flex min-h-11 items-center transition-colors duration-150 motion-reduce:transition-none;
+  }
+
+  .nav-item {
+    @apply whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium;
+    color: color-mix(in srgb, var(--ink) 75%, transparent);
+  }
+
+  .nav-item:hover, .nav-icon-button:hover, .nav-menu-item:hover {
+    color: var(--ink);
+    background: var(--accent-soft);
+  }
+
+  .nav-item[aria-current="page"] {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .nav-icon-button {
+    @apply size-11 cursor-pointer justify-center rounded-xl border;
+    border-color: var(--line);
+    color: var(--ink);
+  }
+
+  .nav-login {
+    @apply justify-center whitespace-nowrap rounded-xl px-4 text-sm font-semibold text-white;
+    background: var(--accent-on-white-bg);
+  }
+
+  .nav-login:hover {
+    background: var(--accent-on-white-hover);
+  }
+
+  .nav-account-menu {
+    @apply rounded-xl border shadow-lg;
+    border-color: var(--line);
+    background: var(--card);
+    color: var(--ink);
+  }
+
+  .nav-menu-item {
+    @apply flex cursor-pointer rounded-lg px-3 py-2 text-left text-sm;
+  }
+
+  .nav-plan-badge {
+    @apply absolute -right-0.5 -bottom-0.5 rounded-full border-2;
+    border-color: var(--bg);
+  }
+
+  .nav-drawer {
+    @apply fixed inset-0 m-0 h-dvh w-full max-h-none max-w-none overflow-hidden bg-transparent p-0;
+    color: var(--ink);
+  }
+
+  .nav-drawer::backdrop {
+    background: rgb(14 14 36 / 40%);
+  }
+
+  .nav-drawer-panel {
+    @apply ml-auto h-full w-[min(22rem,calc(100%-2rem))] overflow-y-auto overscroll-contain border-l p-6;
+    border-color: var(--line);
+    background: var(--bg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nav-drawer[open] .nav-drawer-panel {
+    animation: navbar-slide-in 150ms ease-out both;
+  }
+}
+
+@keyframes navbar-slide-in {
+  from { transform: translateX(100%); }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .nav-item,
+  .hover-zoom {
+    position: relative;
+    transition-property: color, background-color, border-color, scale;
+    transition-duration: 180ms;
+    transition-timing-function: ease-out;
+  }
+
+  .nav-item:hover,
+  .hover-zoom:hover {
+    z-index: 1;
+    scale: var(--hover-zoom, 1.06);
   }
 }

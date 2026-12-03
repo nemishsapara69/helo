@@ -31,17 +31,20 @@ export function TranslationSandbox({
   onMatch,
 }: TranslationSandboxProps) {
   return (
-    <section className="border-b border-neutral-200 dark:border-white/10 bg-neutral-50/70 dark:bg-[#17151D]/50">
+    <section aria-labelledby="interest-translation-heading" className="border-b border-neutral-200 dark:border-white/10 bg-neutral-50/70 dark:bg-[#17151D]/50">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 py-16">
+        <h2 id="interest-translation-heading" className="mb-6 font-display text-2xl font-bold tracking-tight text-[var(--ink)] sm:mb-8 sm:text-3xl">
+          Match by interest, chat in your language
+        </h2>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           <div className="lg:col-span-7 rounded-xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-[#17151D] p-6">
             <div className="flex items-center gap-2 text-blue-700 dark:text-blue-400 text-sm font-semibold mb-2">
               <Languages className="w-4 h-4" />
               <span>Real-time message translation</span>
             </div>
-            <h2 className="font-display text-2xl font-bold text-neutral-950 dark:text-white">
+            <h3 className="font-display text-2xl font-bold text-neutral-950 dark:text-white">
               28+ languages, zero friction
-            </h2>
+            </h3>
             <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-300">
               Toggle auto-translation inside any chat session to read incoming messages in your
               preferred language while preserving the original text alongside it.
@@ -125,7 +128,7 @@ export function TranslationSandbox({
                       key={interest}
                       type="button"
                       onClick={() => onToggleInterest(interest)}
-                      className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                      className={`hover-zoom rounded-md border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
                         active
                           ? 'border-blue-600 bg-blue-600 text-white'
                           : 'border-neutral-200 dark:border-white/10 bg-white dark:bg-white/5 text-neutral-700 dark:text-neutral-300 hover:border-neutral-400 dark:hover:border-white/25'
@@ -142,7 +145,7 @@ export function TranslationSandbox({
               <button
                 type="button"
                 onClick={onMatch}
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-700 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 cursor-pointer"
+                className="hover-zoom origin-left inline-flex items-center gap-1.5 text-sm font-semibold text-blue-700 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 cursor-pointer"
               >
                 <span>Match with these interests</span>
                 <ArrowRight className="w-4 h-4" />

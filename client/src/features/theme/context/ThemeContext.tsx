@@ -1,7 +1,7 @@
 'use client';
 
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { usePathname } from 'next/navigation';
+import { createContext, useContext, useSyncExternalStore, type ReactNode } from 'react';
+import { THEME_STORAGE_KEY } from '../theme';
 
 export type ThemeMode = 'light' | 'dark';
 
@@ -13,50 +13,59 @@ interface ThemeContextValue {
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
+const THEME_CHANGE = 'helo:theme-change';
 
-export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
-  const [preference, setPreference] = useState<ThemeMode | null>(null);
+function getTheme(): ThemeMode {
+  return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+}
 
-  useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem('helo_theme_pref');
-      if (saved === 'light' || saved === 'dark') setPreference(saved);
-    } catch {
-      // Storage can be unavailable in private contexts.
+function getServerTheme(): ThemeMode {
+  return 'light';
+}
+
+function applyTheme(mode: ThemeMode) {
+  const root = document.documentElement;
+  if (getTheme() === mode) return;
+
+  root.setAttribute('data-theme-switching', '');
+  root.classList.toggle('dark', mode === 'dark');
+  window.dispatchEvent(new Event(THEME_CHANGE));
+  requestAnimationFrame(() => requestAnimationFrame(() => root.removeAttribute('data-theme-switching')));
+}
+
+function subscribe(onChange: () => void) {
+  function onStorage(event: StorageEvent) {
+    if (event.key === THEME_STORAGE_KEY || event.key === null) {
+      applyTheme(event.newValue === 'dark' ? 'dark' : 'light');
     }
-  }, []);
+  }
 
-  // /chat defaults to dark studio mode unless user explicitly selects light
-  const effectiveTheme: ThemeMode =
-    preference ?? (pathname === '/chat' ? 'dark' : 'light');
+  window.addEventListener(THEME_CHANGE, onChange);
+  window.addEventListener('storage', onStorage);
+  return () => {
+    window.removeEventListener(THEME_CHANGE, onChange);
+    window.removeEventListener('storage', onStorage);
+  };
+}
 
-  useEffect(() => {
-    const root = document.documentElement;
-    if (effectiveTheme === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
-  }, [effectiveTheme]);
+function setTheme(mode: ThemeMode) {
+  applyTheme(mode);
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, mode);
+  } catch {
+    // Keep the theme active for this page when storage is unavailable.
+  }
+}
 
-  const setTheme = useCallback((mode: ThemeMode) => {
-    setPreference(mode);
-    try {
-      window.localStorage.setItem('helo_theme_pref', mode);
-    } catch {
-      // ignore storage failure
-    }
-  }, []);
+function toggleTheme() {
+  setTheme(getTheme() === 'dark' ? 'light' : 'dark');
+}
 
-  const toggleTheme = useCallback(() => {
-    setTheme(effectiveTheme === 'dark' ? 'light' : 'dark');
-  }, [effectiveTheme, setTheme]);
+export function ThemeProvider({ children }: { children: ReactNode }) {
+  const theme = useSyncExternalStore(subscribe, getTheme, getServerTheme);
 
   return (
-    <ThemeContext.Provider
-      value={{ theme: effectiveTheme, isDark: effectiveTheme === 'dark', toggleTheme, setTheme }}
-    >
+    <ThemeContext.Provider value={{ theme, isDark: theme === 'dark', toggleTheme, setTheme }}>
       {children}
     </ThemeContext.Provider>
   );

@@ -41,7 +41,7 @@ export function CommunityGrid({ onOpenChat, onConnect }: CommunityGridProps) {
           {COMMUNITY_PEOPLE.map((person) => (
             <div
               key={person.slug}
-              className="flex items-start justify-between gap-4 rounded-xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-[#17151D] p-5"
+              className="relative flex items-start justify-between gap-4 rounded-xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-[#17151D] p-5 motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:z-10 motion-safe:hover:scale-[1.035]"
             >
               <div className="flex items-start gap-3.5 min-w-0">
                 <PersonAvatar name={person.fullName} variant={person.variant} size="lg" />

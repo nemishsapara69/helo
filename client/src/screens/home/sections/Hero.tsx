@@ -3,10 +3,9 @@
 import Link from 'next/link';
 
 import { ArrowRight } from 'lucide-react';
-import { PersonAvatar } from '@/components/ui/Avatar';
 import { MediaImage } from '@/components/ui/MediaImage';
 import type { UserProfile } from '@/lib/api';
-import { COMMUNITY_PEOPLE } from './homeData';
+import { PeopleMarquee } from './PeopleMarquee';
 
 interface HeroProps {
   user: UserProfile | null;
@@ -16,7 +15,7 @@ interface HeroProps {
 
 export function Hero({ user, onStart, onPerson }: HeroProps) {
   return (
-    <section className="border-b border-neutral-200 dark:border-white/10 bg-linear-to-b from-[#faf8f1] to-white dark:from-[#18132b] dark:to-[#0E0A1C]">
+    <section className="border-b border-neutral-200 dark:border-white/10 bg-linear-to-b from-[var(--bg)] to-white dark:to-[#0E0A1C]">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 py-14 lg:py-20">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
           <div className="lg:col-span-6 flex flex-col justify-between">
@@ -25,7 +24,7 @@ export function Hero({ user, onStart, onPerson }: HeroProps) {
                 1-on-1 Video · Audio · Translated Text
               </p>
               <h1
-                className="font-display font-bold tracking-tight text-neutral-950 dark:text-white leading-[1.08]"
+                className="font-display font-bold tracking-tight text-[var(--ink)] leading-[1.08]"
                 style={{ fontSize: 'clamp(2.25rem, 4vw, 3.75rem)', textWrap: 'balance' }}
               >
                 Meet new people, instantly.
@@ -91,25 +90,7 @@ export function Hero({ user, onStart, onPerson }: HeroProps) {
               </div>
             </div>
 
-            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
-              {COMMUNITY_PEOPLE.map((person) => (
-                <button
-                  key={person.slug}
-                  type="button"
-                  aria-label={`${person.name}, ${person.country}. Select ${person.mode}`}
-                  onClick={() => onPerson(person.mode.toLowerCase().replace(/\s+/g, '_'))}
-                  className="group flex flex-col items-center rounded-xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-[#17151D] p-2.5 hover:border-blue-600 dark:hover:border-blue-500 transition-colors text-center cursor-pointer"
-                >
-                  <PersonAvatar name={person.fullName} variant={person.variant} size="md" />
-                  <span className="mt-1.5 text-xs font-semibold text-neutral-900 dark:text-neutral-100 truncate max-w-full">
-                    {person.name}
-                  </span>
-                  <span className="text-[11px] text-neutral-500 dark:text-neutral-400 truncate max-w-full">
-                    {person.country}
-                  </span>
-                </button>
-              ))}
-            </div>
+            <PeopleMarquee onPerson={onPerson} />
           </div>
         </div>
       </div>

@@ -1,16 +1,15 @@
 'use client';
 
-import type { FormEvent } from 'react';
 import type { AuthForms } from './useAuthForms';
 
 export function LoginForm({ form }: { form: AuthForms }) {
   return (
-    <form onSubmit={form.handleLogin} className="space-y-4">
+    <form onSubmit={form.handleLogin} className="space-y-5">
       <div>
-        <h1 className="font-display text-2xl font-bold text-neutral-950 dark:text-white">
+        <h1 className="font-display text-3xl font-bold tracking-tight text-ink">
           Welcome back
         </h1>
-        <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-300">
+        <p className="mt-2 text-base leading-relaxed text-muted">
           Sign in to sync your interests, language, and trust score.
         </p>
       </div>
@@ -18,26 +17,27 @@ export function LoginForm({ form }: { form: AuthForms }) {
       <div>
         <label
           htmlFor="login-email"
-          className="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1"
+          className="block text-sm font-medium text-ink mb-1"
         >
           Email address
         </label>
         <input
           id="login-email"
           type="email"
+          autoComplete="username"
           required
           value={form.loginEmail}
           onChange={(e) => form.setLoginEmail(e.target.value)}
-          className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-white dark:bg-[#0E0A1C] px-3.5 py-2.5 text-sm text-neutral-900 dark:text-white placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:border-blue-600 focus:outline-none"
+          className="ui-field w-full"
           placeholder="you@example.com"
         />
       </div>
 
       <div>
-        <div className="flex items-center justify-between mb-1">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 mb-1">
           <label
             htmlFor="login-password"
-            className="text-sm font-medium text-neutral-700 dark:text-neutral-300"
+            className="text-sm font-medium text-ink"
           >
             Password
           </label>
@@ -47,7 +47,7 @@ export function LoginForm({ form }: { form: AuthForms }) {
               form.setTab('forgot');
               form.setError(null);
             }}
-            className="text-xs font-medium text-blue-700 dark:text-blue-400 hover:underline cursor-pointer"
+            className="text-sm font-medium text-accent hover:underline cursor-pointer"
           >
             Forgot password?
           </button>
@@ -55,17 +55,18 @@ export function LoginForm({ form }: { form: AuthForms }) {
         <input
           id="login-password"
           type="password"
+          autoComplete="current-password"
           required
           value={form.loginPassword}
           onChange={(e) => form.setLoginPassword(e.target.value)}
-          className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-white dark:bg-[#0E0A1C] px-3.5 py-2.5 text-sm text-neutral-900 dark:text-white focus:border-blue-600 focus:outline-none"
+          className="ui-field w-full"
         />
       </div>
 
       <button
         type="submit"
         disabled={form.submitting}
-        className="w-full rounded-lg bg-blue-600 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60 transition-colors cursor-pointer"
+        className="ui-primary w-full"
       >
         {form.submitting ? 'Signing in…' : 'Log in'}
       </button>

@@ -42,13 +42,15 @@ async function joinAndWait(socket: ClientSocket, payload: Record<string, unknown
 }
 
 async function matchPair(a: ClientSocket, b: ClientSocket, text = true): Promise<string> {
-  await joinAndWait(a, { displayName: 'Alpha', mode: 'just_chat', callMode: 'text' });
+  const alpha = await signup(app, { display_name: 'Alpha' });
+  const beta = await signup(app, { display_name: 'Beta' });
+  await joinAndWait(a, { token: alpha.token, mode: 'just_chat', callMode: 'text' });
   const forA = once<{ session_id: string }>(a, 'matched');
   const forB = once<{ session_id: string }>(b, 'matched');
-  b.emit('join-queue', { displayName: 'Beta', mode: 'just_chat', callMode: text ? 'text' : 'video' });
+  b.emit('join-queue', { token: beta.token, mode: 'just_chat', callMode: text ? 'text' : 'video' });
   const [matchA, matchB] = await Promise.all([forA, forB]);
   expect(matchA.session_id).toBe(matchB.session_id);
-  return matchA.session_id;
+  return beta.token;
 }
 
 beforeAll(async () => {
@@ -104,7 +106,8 @@ describe('WebRTC signaling relay', () => {
     solo.emit('answer', { sdp: { type: 'answer', sdp: 'ignored' } });
     solo.emit('ice-candidate', { candidate: { candidate: 'ignored' } });
 
-    await joinAndWait(solo, { displayName: 'Solo', mode: 'just_chat', callMode: 'text' });
+    const account = await signup(app, { display_name: 'Solo' });
+    await joinAndWait(solo, { token: account.token, mode: 'just_chat', callMode: 'text' });
   });
 });
 
@@ -124,13 +127,13 @@ describe('in-session controls', () => {
     const alpha = openClient();
     const beta = openClient();
     await Promise.all([once(alpha, 'connect'), once(beta, 'connect')]);
-    await matchPair(alpha, beta);
+    const betaToken = await matchPair(alpha, beta);
 
     const left = once<{ reason: string }>(alpha, 'partner-left');
     beta.emit('next');
     expect((await left).reason).toBe('skipped');
 
-    await joinAndWait(beta, { displayName: 'Beta', mode: 'just_chat', callMode: 'text' });
+    await joinAndWait(beta, { token: betaToken, mode: 'just_chat', callMode: 'text' });
   });
 
   it('ignores messages longer than 2000 characters', async () => {

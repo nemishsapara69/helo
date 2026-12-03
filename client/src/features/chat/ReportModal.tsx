@@ -16,14 +16,14 @@ export function ReportModal({ report }: ReportModalProps) {
       aria-label="Report user"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
     >
-      <div className="w-full max-w-md rounded-xl border border-neutral-200 dark:border-white/15 bg-white dark:bg-[#17151D] p-6 text-neutral-900 dark:text-neutral-100">
+      <div className="w-full max-w-md ui-card p-6 text-ink">
         <div className="flex items-center justify-between mb-4">
           <h2 className="font-display text-lg font-bold">Report safety issue</h2>
           <button
             type="button"
             onClick={() => report.setReportOpen(false)}
             aria-label="Close report modal"
-            className="text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white cursor-pointer"
+            className="text-muted hover:text-ink cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -33,7 +33,7 @@ export function ReportModal({ report }: ReportModalProps) {
             {REPORT_REASONS.map((r) => (
               <label
                 key={r.id}
-                className="flex items-center gap-2.5 rounded-lg border border-neutral-200 dark:border-white/10 bg-neutral-50 dark:bg-[#0E0A1C] px-3.5 py-2.5 text-sm cursor-pointer"
+                className="flex items-center gap-2.5 rounded-lg border border-line bg-canvas px-3.5 py-2.5 text-sm cursor-pointer"
               >
                 <input
                   type="radio"
@@ -47,7 +47,7 @@ export function ReportModal({ report }: ReportModalProps) {
             ))}
           </div>
           <div>
-            <label htmlFor="report-details" className="block text-xs text-neutral-600 dark:text-neutral-400 mb-1">
+            <label htmlFor="report-details" className="block text-xs text-muted mb-1">
               Additional context (optional)
             </label>
             <textarea
@@ -55,23 +55,23 @@ export function ReportModal({ report }: ReportModalProps) {
               rows={3}
               value={report.reportDetails}
               onChange={(e) => report.setReportDetails(e.target.value)}
-              className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50 dark:bg-[#0E0A1C] px-3 py-2 text-sm text-neutral-900 dark:text-white focus:border-blue-600 focus:outline-none"
+              className="w-full ui-field"
             />
           </div>
           {report.reportStatus && (
-            <p className="text-xs text-blue-600 dark:text-blue-400">{report.reportStatus}</p>
+            <p className="text-xs text-accent">{report.reportStatus}</p>
           )}
           <div className="flex items-center justify-end gap-2">
             <button
               type="button"
               onClick={() => report.setReportOpen(false)}
-              className="rounded-lg border border-neutral-300 dark:border-white/15 px-4 py-2 text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-white/5 cursor-pointer"
+              className="rounded-lg border border-field-line px-4 py-2 text-xs font-medium text-ink hover:bg-hover cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-700 cursor-pointer"
+              className="rounded-lg bg-danger-action px-4 py-2 text-xs font-semibold text-white hover:bg-danger-hover cursor-pointer"
             >
               Submit report
             </button>

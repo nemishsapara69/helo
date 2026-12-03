@@ -37,26 +37,26 @@ export function ChatSidebar({
   onSend,
 }: ChatSidebarProps) {
   return (
-    <aside className="lg:col-span-4 rounded-xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-[#17151D] flex flex-col h-[480px] lg:h-full transition-colors">
-      <div className="border-b border-neutral-200 dark:border-white/10 px-4 py-3 flex items-center justify-between">
+    <aside className="lg:col-span-4 ui-card flex flex-col h-[480px] lg:h-full transition-colors">
+      <div className="border-b border-line px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <MessageSquare className="w-4 h-4 text-blue-600 dark:text-blue-500" />
-          <h2 className="font-display text-sm font-semibold text-neutral-950 dark:text-white">
+          <MessageSquare className="w-4 h-4 text-accent" />
+          <h2 className="font-display text-sm font-semibold text-ink">
             Conversation
           </h2>
         </div>
-        <span className="text-xs text-neutral-500 dark:text-neutral-400">
+        <span className="text-xs text-muted">
           {autoTranslate ? `Translating to ${language.toUpperCase()}` : 'Original text'}
         </span>
       </div>
 
       <div className="flex-1 overflow-y-auto p-4 space-y-3">
         {messages.length === 0 ? (
-          <div className="h-full flex flex-col items-center justify-center text-center text-neutral-500 dark:text-neutral-400 px-4">
-            <p className="text-sm font-medium text-neutral-700 dark:text-neutral-300">
+          <div className="h-full flex flex-col items-center justify-center text-center text-muted px-4">
+            <p className="text-sm font-medium text-ink">
               No messages yet
             </p>
-            <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+            <p className="mt-1 text-xs text-muted">
               When matched, messages appear here with optional real-time translation.
             </p>
           </div>
@@ -70,7 +70,7 @@ export function ChatSidebar({
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     transition={{ duration: 0.16 }}
-                    className="text-center text-xs text-neutral-500 dark:text-neutral-400 py-1"
+                    className="text-center text-xs text-muted py-1"
                   >
                     {msg.text}
                   </motion.p>
@@ -88,8 +88,8 @@ export function ChatSidebar({
                   <div
                     className={`max-w-[85%] rounded-xl px-3.5 py-2.5 text-sm leading-relaxed ${
                       isMe
-                        ? 'bg-blue-600 text-white'
-                        : 'bg-neutral-100 dark:bg-white/10 text-neutral-900 dark:text-neutral-100 border border-neutral-200 dark:border-white/10'
+                        ? 'bg-action text-on-action'
+                        : 'bg-hover text-ink border border-line'
                     }`}
                   >
                     <p>{msg.translatedText || msg.text}</p>
@@ -98,7 +98,7 @@ export function ChatSidebar({
                         className={`mt-1 pt-1 border-t text-[11px] ${
                           isMe
                             ? 'border-white/20 text-blue-100'
-                            : 'border-neutral-200 dark:border-white/15 text-neutral-600 dark:text-neutral-300'
+                            : 'border-line text-muted'
                         }`}
                       >
                         Original: {msg.text}
@@ -112,7 +112,7 @@ export function ChatSidebar({
         )}
 
         {partnerTyping && (
-          <p className="text-xs text-neutral-500 dark:text-neutral-400 italic">
+          <p className="text-xs text-muted italic">
             Partner is typing…
           </p>
         )}
@@ -121,12 +121,12 @@ export function ChatSidebar({
 
       {/* Partner Rating after Disconnect */}
       {chatState === 'disconnected' && lastPartner && (
-        <div className="border-t border-neutral-200 dark:border-white/10 bg-neutral-50 dark:bg-[#0E0A1C] px-4 py-3 flex items-center justify-between gap-3">
-          <span className="text-xs text-neutral-700 dark:text-neutral-300">
+        <div className="border-t border-line bg-canvas px-4 py-3 flex items-center justify-between gap-3">
+          <span className="text-xs text-ink">
             Rate chat with {lastPartner.display_name}
           </span>
           {ratingSubmitted ? (
-            <span className="text-xs font-medium text-blue-600 dark:text-blue-400">
+            <span className="text-xs font-medium text-accent">
               Thanks for rating
             </span>
           ) : (
@@ -135,7 +135,7 @@ export function ChatSidebar({
                 type="button"
                 onClick={() => onRate('up')}
                 aria-label="Thumbs up"
-                className="rounded-lg border border-neutral-300 dark:border-white/15 p-1.5 text-neutral-700 dark:text-neutral-200 hover:bg-blue-600/15 hover:border-blue-500 cursor-pointer"
+                className="rounded-lg border border-field-line p-1.5 text-ink hover:bg-accent-soft hover:border-accent cursor-pointer"
               >
                 <ThumbsUp className="w-4 h-4" />
               </button>
@@ -143,7 +143,7 @@ export function ChatSidebar({
                 type="button"
                 onClick={() => onRate('down')}
                 aria-label="Thumbs down"
-                className="rounded-lg border border-neutral-300 dark:border-white/15 p-1.5 text-neutral-700 dark:text-neutral-200 hover:bg-red-600/15 hover:border-red-500 cursor-pointer"
+                className="rounded-lg border border-field-line p-1.5 text-ink hover:bg-danger-action/15 hover:border-red-500 cursor-pointer"
               >
                 <ThumbsDown className="w-4 h-4" />
               </button>
@@ -155,7 +155,7 @@ export function ChatSidebar({
       {/* Message Input */}
       <form
         onSubmit={onSend}
-        className="border-t border-neutral-200 dark:border-white/10 p-3 flex items-center gap-2"
+        className="border-t border-line p-3 flex items-center gap-2"
       >
         <input
           type="text"
@@ -163,13 +163,13 @@ export function ChatSidebar({
           value={draft}
           onChange={(e) => onDraftChange(e.target.value)}
           placeholder={isInActiveSession ? 'Type a message…' : 'Match to start messaging'}
-          className="flex-1 rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50 dark:bg-[#0E0A1C] px-3.5 py-2 text-sm text-neutral-900 dark:text-white placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:border-blue-600 focus:outline-none disabled:opacity-50"
+          className="min-w-0 flex-1 ui-field ui-disabled"
         />
         <button
           type="submit"
           disabled={!isInActiveSession || !draft.trim()}
           aria-label="Send message"
-          className="rounded-lg bg-blue-600 p-2.5 text-white hover:bg-blue-700 disabled:opacity-40 transition-colors cursor-pointer"
+          className="ui-primary w-11 px-0"
         >
           <Send className="w-4 h-4" />
         </button>

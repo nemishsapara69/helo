@@ -72,7 +72,7 @@ export function HomePage({ onOpenConsent }: HomePageProps) {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-white dark:bg-[#0E0A1C] text-neutral-900 dark:text-neutral-100 transition-colors">
+    <div className="min-h-screen flex flex-col bg-[var(--bg)] text-neutral-900 dark:text-neutral-100 transition-colors">
       <Header />
 
       <main className="flex-1">

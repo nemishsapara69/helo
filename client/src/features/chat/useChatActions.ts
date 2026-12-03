@@ -111,7 +111,7 @@ export function useChatActions({ prefs, session, call, user }: UseChatActionsArg
   const handleToggleMic = () => {
     if (hasMic) {
       toggleMic();
-    } else if (callMode !== 'text' && !isInActiveSession) {
+    } else if (!isInActiveSession) {
       void ensureLocalMedia(callMode);
     }
   };
@@ -119,7 +119,7 @@ export function useChatActions({ prefs, session, call, user }: UseChatActionsArg
   const handleToggleCam = () => {
     if (hasCamera) {
       toggleCamera();
-    } else if (callMode === 'video' && !isInActiveSession) {
+    } else if (!isInActiveSession) {
       void ensureLocalMedia('video', true);
     }
   };

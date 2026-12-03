@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-export const NAV_ITEMS = [
+const NAV_ITEMS = [
   { label: 'Home', to: '/' },
   { label: 'Chat', to: '/chat' },
   { label: 'Stories', to: '/stories' },
@@ -11,31 +11,22 @@ export const NAV_ITEMS = [
   { label: 'Safety', to: '/safety' },
 ];
 
-export function NavLinks({ isDark }: { isDark: boolean }) {
+export function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
 
   return (
-    <nav aria-label="Primary" className="hidden md:flex items-center gap-7">
-      {NAV_ITEMS.map((item) => {
-        const active = pathname === item.to;
-        return (
-          <Link
-            key={item.to}
-            href={item.to}
-            className={`text-base font-medium whitespace-nowrap shrink-0 transition-colors hover:underline underline-offset-4 ${
-              isDark
-                ? active
-                  ? 'text-white'
-                  : 'text-neutral-300 hover:text-white'
-                : active
-                  ? 'text-neutral-950'
-                  : 'text-neutral-600 hover:text-neutral-950'
-            }`}
-          >
-            {item.label}
-          </Link>
-        );
-      })}
+    <nav aria-label="Main" className={onNavigate ? 'grid gap-1' : 'flex items-center gap-1'}>
+      {NAV_ITEMS.map(({ label, to }) => (
+        <Link
+          key={to}
+          href={to}
+          onClick={onNavigate}
+          aria-current={pathname === to ? 'page' : undefined}
+          className="nav-item"
+        >
+          {label}
+        </Link>
+      ))}
     </nav>
   );
 }

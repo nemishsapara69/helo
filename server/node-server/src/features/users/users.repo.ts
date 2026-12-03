@@ -1,5 +1,6 @@
 import { query } from '../../db/pool';
 import type { AdminUserRow, UserRow } from './users.types';
+import type { CommunityProfileDTO } from '@shared/types';
 
 export const USER_COLUMNS = `
   id, slug, email, display_name, password_hash, dob, gender, country, bio, avatar,
@@ -37,6 +38,17 @@ export async function findPublicProfile(slug: string): Promise<UserRow | null> {
     [slug]
   );
   return result.rows[0] ?? null;
+}
+
+export async function listRecentCommunityProfiles(): Promise<CommunityProfileDTO[]> {
+  const result = await query<CommunityProfileDTO>(
+    `SELECT slug, display_name, country, avatar
+       FROM users
+      WHERE banned = false AND deleted_at IS NULL AND avatar <> ''
+      ORDER BY created_at DESC, slug ASC
+      LIMIT 6`
+  );
+  return result.rows;
 }
 
 export async function emailExists(email: string): Promise<boolean> {

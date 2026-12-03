@@ -1,18 +1,29 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createServer, type Server as HttpServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { Server as IoServer } from 'socket.io';
 import { io as connect, type Socket as ClientSocket } from 'socket.io-client';
 import { createApp } from '../../src/app';
 import { createRealtime } from '../../src/realtime/io';
+import { signToken } from '../../src/lib/jwt';
+
+vi.mock('../../src/features/users/users.repo', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../../src/features/users/users.repo')>(),
+  findUserById: async (id: string) => ({
+    id, display_name: id, country: 'US', gender: 'non-binary', dob: '1995-01-01',
+    interests: [], language: 'en', trust_score: 94, avatar: '', banned: false,
+  }),
+  listBlockedIds: async () => [],
+}));
 
 let httpServer: HttpServer;
 let io: IoServer;
 let url: string;
 const clients: ClientSocket[] = [];
 
-function openClient(): ClientSocket {
-  const socket = connect(url, { transports: ['websocket'], forceNew: true });
+function openClient(userId?: string): ClientSocket {
+  const token = userId ? signToken({ sub: userId, type: 'access' }, 60) : undefined;
+  const socket = connect(url, { transports: ['websocket'], forceNew: true, auth: { token } });
   clients.push(socket);
   return socket;
 }
@@ -42,9 +53,17 @@ afterAll(async () => {
 });
 
 describe('socket matchmaking', () => {
-  it('matches two waiting guests and relays messages', async () => {
-    const alice = openClient();
-    const bob = openClient();
+  it('rejects an unauthenticated matchmaking request', async () => {
+    const guest = openClient();
+    await once(guest, 'connect');
+    const error = once(guest, 'queue-error');
+    guest.emit('join-queue', { callMode: 'video' });
+    expect(await error).toEqual({ error: 'Log in to start matching.' });
+  });
+
+  it('matches two signed-in users and relays messages', async () => {
+    const alice = openClient('Alice');
+    const bob = openClient('Bob');
     await Promise.all([once(alice, 'connect'), once(bob, 'connect')]);
 
     const aliceSearching = once<{ status: string }>(alice, 'queue-status');
@@ -87,8 +106,8 @@ describe('socket matchmaking', () => {
   });
 
   it('does not match incompatible modes', async () => {
-    const carol = openClient();
-    const dave = openClient();
+    const carol = openClient('Carol');
+    const dave = openClient('Dave');
     await Promise.all([once(carol, 'connect'), once(dave, 'connect')]);
 
     const carolSearching = once(carol, 'queue-status');

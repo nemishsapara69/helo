@@ -1,64 +1,55 @@
 'use client';
 
-import Link from 'next/link';
+import { useEffect, useRef, type ReactNode } from 'react';
+import { X } from 'lucide-react';
+import { NavLinks } from './NavLinks';
 
-import { PersonAvatar } from '@/components/ui/Avatar';
-import type { UserProfile } from '@/lib/api';
-import { NAV_ITEMS } from './NavLinks';
+export function MobileMenu({ children, onClose }: { children: ReactNode; onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
 
-interface MobileMenuProps {
-  isDark: boolean;
-  user: UserProfile | null;
-  onClose: () => void;
-  onLogout: () => void;
-}
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
 
-export function MobileMenu({ isDark, user, onClose, onLogout }: MobileMenuProps) {
+    const desktop = matchMedia('(min-width: 768px)');
+    if (desktop.matches) {
+      onClose();
+      return;
+    }
+
+    const previousFocus = document.activeElement;
+    dialog.showModal();
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    desktop.addEventListener('change', onClose);
+    return () => {
+      desktop.removeEventListener('change', onClose);
+      document.body.style.overflow = overflow;
+      dialog.close();
+      if (!desktop.matches && previousFocus instanceof HTMLElement && previousFocus.isConnected) {
+        previousFocus.focus({ preventScroll: true });
+      }
+    };
+  }, [onClose]);
+
   return (
-    <div
-      className={`md:hidden border-t px-4 py-4 space-y-2 ${
-        isDark
-          ? 'bg-[#17151D] border-white/10 text-neutral-100'
-          : 'bg-white border-neutral-200 text-neutral-900'
-      }`}
+    <dialog
+      ref={ref}
+      id="mobile-navigation"
+      aria-label="Navigation menu"
+      className="nav-drawer"
+      onCancel={(event) => { event.preventDefault(); onClose(); }}
+      onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}
     >
-      {NAV_ITEMS.map((item) => (
-        <Link
-          key={item.to}
-          href={item.to}
-          onClick={onClose}
-          className="block rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-neutral-100 dark:hover:bg-white/10"
-        >
-          {item.label}
-        </Link>
-      ))}
-      {user ? (
-        <>
-          <Link
-            href="/settings"
-            onClick={onClose}
-            className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-neutral-100 dark:hover:bg-white/10"
-          >
-            <PersonAvatar name={user.display_name} src={user.avatar} size="sm" />
-            <span>Settings ({user.display_name})</span>
-          </Link>
-          <button
-            type="button"
-            onClick={onLogout}
-            className="w-full text-left rounded-lg px-3 py-2.5 text-sm font-medium text-red-600 dark:text-red-400 hover:bg-neutral-100 dark:hover:bg-white/10 cursor-pointer"
-          >
-            Log out
+      <div className="nav-drawer-panel">
+        <div className="mb-4 flex justify-end">
+          <button type="button" aria-label="Close navigation menu" onClick={onClose} className="nav-icon-button">
+            <X className="size-5" aria-hidden="true" />
           </button>
-        </>
-      ) : (
-        <Link
-          href="/login"
-          onClick={onClose}
-          className="mt-2 block w-full rounded-lg bg-blue-600 px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-blue-700"
-        >
-          Log in
-        </Link>
-      )}
-    </div>
+        </div>
+        <NavLinks onNavigate={onClose} />
+        <div className="mt-5 flex flex-col items-start gap-3 border-t border-[var(--line)] pt-4">{children}</div>
+      </div>
+    </dialog>
   );
 }

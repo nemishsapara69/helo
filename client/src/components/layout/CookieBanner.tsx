@@ -54,19 +54,19 @@ export function CookieBanner({ forceOpen = false, onClose }: CookieBannerProps) 
   return (
     <aside
       aria-label="Cookie and privacy preferences"
-      className="fixed bottom-4 right-4 z-50 w-[calc(100%-2rem)] max-w-sm rounded-xl border border-neutral-200 dark:border-white/15 bg-white dark:bg-[#17151D] p-4 shadow-lg text-neutral-900 dark:text-neutral-100"
+      className="fixed bottom-4 right-4 z-50 w-[calc(100%-2rem)] max-w-sm rounded-xl border border-[var(--line)] bg-[var(--bg)] p-4 text-[var(--ink)] shadow-lg"
     >
       <p className="text-sm font-semibold">Privacy &amp; Cookie Notice</p>
-      <p className="mt-1 text-xs leading-relaxed text-neutral-600 dark:text-neutral-300">
+      <p className="mt-1 text-xs leading-relaxed text-[color-mix(in_srgb,var(--ink)_78%,transparent)]">
         Helo uses essential session cookies for authentication and optional diagnostics to keep calls reliable.
       </p>
 
-      <label className="mt-3 flex items-center gap-2 text-xs text-neutral-700 dark:text-neutral-300 cursor-pointer">
+      <label className="mt-3 flex items-center gap-2 text-xs cursor-pointer">
         <input
           type="checkbox"
           checked={analytics}
           onChange={(e) => setAnalytics(e.target.checked)}
-          className="h-4 w-4 rounded border-neutral-300 dark:border-white/20 text-blue-600 focus:ring-blue-600"
+          className="size-4 shrink-0 accent-[var(--accent-on-white-bg)] focus-visible:outline-[var(--accent)]"
         />
         <span>Allow translation quality &amp; call diagnostics</span>
       </label>
@@ -76,7 +76,7 @@ export function CookieBanner({ forceOpen = false, onClose }: CookieBannerProps) 
           type="button"
           disabled={saving}
           onClick={() => savePreferences(false)}
-          className="rounded-lg border border-neutral-200 dark:border-white/15 px-3 py-1.5 text-xs font-medium text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-white/10 transition-colors cursor-pointer"
+          className="rounded-lg border border-[var(--line)] bg-[var(--card)] px-3 py-1.5 text-xs font-medium hover:bg-[var(--accent-soft)] focus-visible:outline-[var(--accent)] transition-colors cursor-pointer disabled:cursor-wait"
         >
           Essential only
         </button>
@@ -84,7 +84,7 @@ export function CookieBanner({ forceOpen = false, onClose }: CookieBannerProps) 
           type="button"
           disabled={saving}
           onClick={() => savePreferences(analytics)}
-          className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 transition-colors cursor-pointer"
+          className="rounded-lg bg-[var(--accent-on-white-bg)] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[var(--accent-on-white-hover)] focus-visible:outline-[var(--accent)] transition-colors cursor-pointer disabled:cursor-wait"
         >
           Save preferences
         </button>

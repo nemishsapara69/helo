@@ -4,7 +4,6 @@ import { useRef } from 'react';
 import { X } from 'lucide-react';
 import { Header } from '@/components/layout/Header';
 import { useAuth } from '@/features/auth/context/AuthContext';
-import { useTheme } from '@/features/theme/context/ThemeContext';
 import { useChatPreferences } from '@/features/chat/useChatPreferences';
 import { useChatSession } from '@/features/chat/useChatSession';
 import { useChatMedia } from '@/features/chat/useChatMedia';
@@ -20,7 +19,6 @@ import { ReportModal } from '@/features/chat/ReportModal';
 
 export function ChatPage() {
   const { user } = useAuth();
-  const { isDark, toggleTheme } = useTheme();
 
   const session = useChatSession();
   const call = useChatMedia({
@@ -59,29 +57,27 @@ export function ChatPage() {
   };
 
   return (
-    <div className="min-h-dvh lg:h-dvh flex flex-col bg-neutral-50 dark:bg-[#0E0A1C] text-neutral-900 dark:text-neutral-100 transition-colors lg:overflow-hidden">
+    <div className="min-h-dvh flex flex-col bg-canvas text-ink transition-colors">
       <Header />
 
       <ChatTopBar
         prefs={prefs}
         onlineStats={session.onlineStats}
-        isDark={isDark}
-        toggleTheme={toggleTheme}
         onSelectMode={handleSelectMode}
       />
 
       {/* Main Split Workspace: Video Stage + Chat Sidebar */}
-      <main className="flex-1 mx-auto w-full max-w-[1440px] px-4 sm:px-6 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4 min-h-0">
+      <main className="flex-1 mx-auto w-full max-w-[1440px] px-4 sm:px-6 pt-5 pb-6 grid grid-cols-1 lg:grid-cols-12 gap-4 min-h-0">
         {/* Left: Video / Call Stage */}
-        <section className="lg:col-span-8 flex flex-col gap-3 min-h-[380px] lg:min-h-0 lg:h-full">
+        <section className="lg:col-span-8 flex min-w-0 flex-col gap-3 min-h-[368px]">
           {session.statusBanner && (
-            <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-800 dark:text-amber-200 flex items-center justify-between gap-3">
+            <div className="rounded-lg border border-line bg-warning-soft px-4 py-2.5 text-xs text-warning flex items-center justify-between gap-3">
               <span>{session.statusBanner}</span>
               <button
                 type="button"
                 onClick={() => session.setStatusBanner(null)}
                 aria-label="Dismiss notice"
-                className="text-amber-700 dark:text-amber-300 hover:text-amber-950 dark:hover:text-white cursor-pointer"
+                className="text-warning hover:underline cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -89,7 +85,7 @@ export function ChatPage() {
           )}
 
           {call.mediaNotice && (
-            <div className="rounded-lg border border-neutral-200 dark:border-white/10 bg-white dark:bg-[#17151D] px-4 py-2 text-xs text-neutral-600 dark:text-neutral-300">
+            <div className="rounded-lg border border-line bg-panel px-4 py-2 text-xs text-muted">
               {call.mediaNotice}
             </div>
           )}
@@ -116,11 +112,11 @@ export function ChatPage() {
 
           <CallControls
             hasCamera={call.hasCamera && controlCallMode === 'video'}
-            canRetryCamera={prefs.callMode === 'video' && !actions.isInActiveSession}
+            canRetryCamera={!actions.isInActiveSession}
             micEnabled={call.micEnabled && controlCallMode !== 'text'}
             hasMic={call.hasMic && controlCallMode !== 'text'}
             isRequestingMedia={call.isRequestingMedia}
-            canRetryMic={prefs.callMode !== 'text' && !actions.isInActiveSession}
+            canRetryMic={!actions.isInActiveSession}
             camEnabled={call.camEnabled && controlCallMode === 'video'}
             icebreakerLoading={session.icebreakerLoading}
             mode={prefs.mode}

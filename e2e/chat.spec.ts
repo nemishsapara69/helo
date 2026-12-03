@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { signupThroughUi, uniqueEmail } from './helpers';
 
-test('two people match in text mode, chat, and skip to the next stranger', async ({ browser }) => {
+test.use({ launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] } });
+
+test('two people match, chat, and skip to the next stranger', async ({ browser }) => {
   const aliceContext = await browser.newContext();
   const bobContext = await browser.newContext();
   const alice = await aliceContext.newPage();
@@ -10,10 +12,6 @@ test('two people match in text mode, chat, and skip to the next stranger', async
   try {
     await signupThroughUi(alice, { name: 'E2E Alice', email: uniqueEmail('alice') });
     await signupThroughUi(bob, { name: 'E2E Bob', email: uniqueEmail('bob') });
-
-    // Text mode keeps the test headless: no camera or microphone prompt.
-    await alice.getByRole('button', { name: 'text', exact: true }).click();
-    await bob.getByRole('button', { name: 'text', exact: true }).click();
 
     await alice.getByRole('button', { name: 'Start matching' }).click();
     await expect(alice.getByText(/Searching worldwide/)).toBeVisible();

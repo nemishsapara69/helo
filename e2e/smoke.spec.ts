@@ -11,7 +11,7 @@ test.describe('public pages', () => {
 
   test('primary navigation reaches the public pages', async ({ page }) => {
     await page.goto('/');
-    const nav = page.getByRole('navigation', { name: 'Primary' });
+    const nav = page.getByRole('navigation', { name: 'Main' });
 
     await nav.getByRole('link', { name: 'FAQ' }).click();
     await expect(page.getByRole('heading', { name: 'Frequently Asked Questions' })).toBeVisible();
@@ -29,10 +29,11 @@ test.describe('public pages', () => {
     await expect(page.getByRole('heading', { name: 'Community Stories' })).toBeVisible();
   });
 
-  test('the guest chat page supports direct navigation', async ({ page }) => {
-    await page.goto('/chat');
-    await expect(page.getByRole('button', { name: 'Start matching' })).toBeVisible();
-    await expect(page.getByRole('tablist', { name: 'Conversation mode' })).toBeVisible();
+  test('signed-out visitors must log in before entering chat', async ({ page }) => {
+    await page.goto('/chat?mode=language_practice');
+    await expect(page).toHaveURL(/\/login\?/);
+    expect(new URL(page.url()).searchParams.get('next')).toBe('/chat?mode=language_practice');
+    await expect(page.getByRole('button', { name: 'Start matching' })).toHaveCount(0);
   });
 
   test('unknown profile slugs render the not-found state', async ({ page }) => {

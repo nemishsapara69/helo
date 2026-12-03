@@ -8,14 +8,14 @@ interface FooterProps {
 
 export function Footer({ onOpenConsent }: FooterProps) {
   return (
-    <footer className="border-t border-neutral-200 dark:border-white/10 bg-neutral-50 dark:bg-[#17151D] text-neutral-600 dark:text-neutral-400 transition-colors">
+    <footer className="border-t border-line bg-panel text-muted transition-colors">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 py-12">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
           <div className="space-y-3">
             <Link
               href="/"
               aria-label="Helo home"
-              className="inline-flex items-center gap-2 text-[#1A1B41] dark:text-white"
+              className="inline-flex items-center gap-2 text-ink"
             >
               <span
                 aria-hidden="true"
@@ -26,26 +26,26 @@ export function Footer({ onOpenConsent }: FooterProps) {
                 className="h-6 aspect-[780/295] shrink-0 bg-current mask-[url(/brand/helo-wordmark.svg)] mask-contain mask-center mask-no-repeat sm:h-7"
               />
             </Link>
-            <p className="text-sm leading-relaxed text-neutral-500 dark:text-neutral-400 max-w-xs">
+            <p className="text-sm leading-relaxed text-muted max-w-xs">
               1-on-1 random video, audio, and translated text conversations built around shared interests and safety.
             </p>
           </div>
 
           <div>
-            <h3 className="text-sm font-semibold text-neutral-900 dark:text-white mb-3">Platform</h3>
+            <h3 className="text-sm font-semibold text-ink mb-3">Platform</h3>
             <ul className="space-y-2 text-sm">
               <li>
-                <Link href="/chat" className="hover:text-neutral-900 dark:hover:text-white transition-colors">
+                <Link href="/chat" className="hover:text-ink transition-colors">
                   Start Video Chat
                 </Link>
               </li>
               <li>
-                <Link href="/stories" className="hover:text-neutral-900 dark:hover:text-white transition-colors">
+                <Link href="/stories" className="hover:text-ink transition-colors">
                   Community Stories
                 </Link>
               </li>
               <li>
-                <Link href="/faq" className="hover:text-neutral-900 dark:hover:text-white transition-colors">
+                <Link href="/faq" className="hover:text-ink transition-colors">
                   FAQ
                 </Link>
               </li>
@@ -53,30 +53,30 @@ export function Footer({ onOpenConsent }: FooterProps) {
           </div>
 
           <div>
-            <h3 className="text-sm font-semibold text-neutral-900 dark:text-white mb-3">Trust &amp; Safety</h3>
+            <h3 className="text-sm font-semibold text-ink mb-3">Trust &amp; Safety</h3>
             <ul className="space-y-2 text-sm">
               <li>
-                <Link href="/safety" className="hover:text-neutral-900 dark:hover:text-white transition-colors">
+                <Link href="/safety" className="hover:text-ink transition-colors">
                   Safety Center
                 </Link>
               </li>
               <li>
-                <Link href="/settings" className="hover:text-neutral-900 dark:hover:text-white transition-colors">
+                <Link href="/settings" className="hover:text-ink transition-colors">
                   Privacy &amp; Data Export
                 </Link>
               </li>
               <li>
-                <Link href="/admin" className="hover:text-neutral-900 dark:hover:text-white transition-colors">
+                <Link href="/admin" className="hover:text-ink transition-colors">
                   Moderation Console
                 </Link>
               </li>
               <li>
-                <Link href="/terms" className="hover:text-neutral-900 dark:hover:text-white transition-colors">
+                <Link href="/terms" className="hover:text-ink transition-colors">
                   Terms of Service
                 </Link>
               </li>
               <li>
-                <Link href="/privacy" className="hover:text-neutral-900 dark:hover:text-white transition-colors">
+                <Link href="/privacy" className="hover:text-ink transition-colors">
                   Privacy Policy
                 </Link>
               </li>
@@ -84,20 +84,20 @@ export function Footer({ onOpenConsent }: FooterProps) {
           </div>
 
           <div>
-            <h3 className="text-sm font-semibold text-neutral-900 dark:text-white mb-3">Contact &amp; Preferences</h3>
+            <h3 className="text-sm font-semibold text-ink mb-3">Contact &amp; Preferences</h3>
             <ul className="space-y-2 text-sm">
               <li>
-                <a href="mailto:support@Helo.com" className="hover:text-neutral-900 dark:hover:text-white transition-colors">
+                <a href="mailto:support@Helo.com" className="hover:text-ink transition-colors">
                   support@Helo.com
                 </a>
               </li>
               <li>
-                <a href="mailto:safety@Helo.com" className="hover:text-neutral-900 dark:hover:text-white transition-colors">
+                <a href="mailto:safety@Helo.com" className="hover:text-ink transition-colors">
                   safety@Helo.com
                 </a>
               </li>
               <li>
-                <Link href="/unsubscribe" className="hover:text-neutral-900 dark:hover:text-white transition-colors">
+                <Link href="/unsubscribe" className="hover:text-ink transition-colors">
                   Email Preferences
                 </Link>
               </li>
@@ -106,7 +106,7 @@ export function Footer({ onOpenConsent }: FooterProps) {
                   <button
                     type="button"
                     onClick={onOpenConsent}
-                    className="hover:text-neutral-900 dark:hover:text-white transition-colors text-left cursor-pointer"
+                    className="hover:text-ink transition-colors text-left cursor-pointer"
                   >
                     Cookie Preferences
                   </button>
@@ -116,7 +116,7 @@ export function Footer({ onOpenConsent }: FooterProps) {
           </div>
         </div>
 
-        <div className="mt-10 pt-6 border-t border-neutral-200 dark:border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-neutral-500 dark:text-neutral-400">
+        <div className="mt-10 pt-6 border-t border-line flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-muted">
           <p>Helo · 18+ Adult Platform · DPDP &amp; RTA Labeled</p>
           <p>Encrypted peer-to-peer WebRTC signaling</p>
         </div>
