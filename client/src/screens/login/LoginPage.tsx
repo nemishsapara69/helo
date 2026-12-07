@@ -8,9 +8,10 @@ import { SignupInterests } from './SignupInterests';
 import { SignupConsent } from './SignupConsent';
 import { ForgotPasswordForm } from './ForgotPasswordForm';
 import { GoogleSignIn } from './GoogleSignIn';
+import { EmailVerification } from './EmailVerification';
 import { useAuthForms, type AuthTab } from './useAuthForms';
 
-const TABS: Array<{ id: Exclude<AuthTab, 'forgot'>; label: string }> = [
+const TABS: Array<{ id: 'login' | 'signup'; label: string }> = [
   { id: 'login', label: 'Log in' },
   { id: 'signup', label: 'Create account' },
 ];
@@ -73,7 +74,8 @@ export function LoginPage() {
           )}
 
           {form.tab === 'forgot' && <ForgotPasswordForm form={form} />}
-          {form.tab !== 'forgot' && <GoogleSignIn destination={form.from} />}
+          {form.tab === 'verify' && <EmailVerification email={form.verificationEmail} busy={form.submitting} onSubmit={form.handleVerify} onResend={form.handleResend} />}
+          {(form.tab === 'login' || form.tab === 'signup') && <GoogleSignIn destination={form.from} />}
         </div>
       </main>
       <Footer />

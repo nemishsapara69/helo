@@ -9,7 +9,8 @@ import type { JoinQueuePayload, QueueEntry } from './types';
 export async function resolveSocketUser(token?: string): Promise<UserRow | null> {
   if (!token) return null;
   const payload = verifyToken(token, 'access');
-  return payload ? findUserById(payload.sub) : null;
+  const user = payload ? await findUserById(payload.sub) : null;
+  return user?.email_verified_at && user.account_status === 'ACTIVE' ? user : null;
 }
 
 function pickGender(value: unknown, fallback: QueueEntry['gender']): QueueEntry['gender'] {

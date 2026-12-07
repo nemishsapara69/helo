@@ -41,6 +41,12 @@ export default defineConfig({
         CORS_ORIGIN: WEB_ORIGIN,
         LOG_LEVEL: 'error',
         CHAT_PERSISTENCE: 'false',
+        GMAIL_EMAIL_FROM: '',
+        GMAIL_APP_PASSWORD: '',
+        SMTP_HOST: '127.0.0.1',
+        SMTP_PORT: process.env.E2E_SMTP_PORT ?? '1025',
+        SMTP_USER: '',
+        SMTP_PASS: '',
       },
     },
     {

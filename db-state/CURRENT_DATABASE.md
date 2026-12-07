@@ -1,6 +1,11 @@
 # Current database
 
-This document describes migrations 001–006 and the migration ledger. PostgreSQL 17 owns users, auth, social and moderation. MongoDB owns durable chat sessions/messages when `CHAT_PERSISTENCE=true`. Redis is volatile. Qdrant is owned by the Python service for profile vectors.
+This is the operational snapshot and restore guide for the database state. The
+generated PostgreSQL schema and migration ledger live in
+[`docs/DATABASE.md`](../docs/DATABASE.md) and are checked against
+`db/migrations/` in CI. PostgreSQL 17 owns users, auth, social and moderation.
+MongoDB owns durable chat sessions/messages when `CHAT_PERSISTENCE=true`. Redis
+is volatile. Qdrant is owned by the Python service for profile vectors.
 
 ## Ownership and data flow
 
@@ -19,9 +24,14 @@ Chat persistence defaults to false. When enabled, session and message writes go 
 
 Postgres, MongoDB and Qdrant use separate Docker volumes. `./scripts/db-save.sh` exports all three stores to `db-state/active/` and a timestamped `db-state/backups/` archive. `./scripts/db-reset.sh` removes volumes and boots from the immutable seed. Active snapshots are intentionally not ignored by Git; review privacy before committing them.
 
-## Schema
+## Schema overview
 
-The SQL below records every PostgreSQL column, default, key, check, foreign key, trigger and explicit secondary index in the migrations. PostgreSQL also creates unique indexes for primary and unique constraints. Reports' user/session identifiers and match message sender IDs are text without foreign keys. MongoDB collections are `match_sessions` and `match_messages`; Qdrant uses `helo_profiles`.
+For the complete PostgreSQL columns, defaults, keys, checks, foreign keys,
+triggers, indexes, and migration checksums, use the generated
+[`docs/DATABASE.md`](../docs/DATABASE.md). PostgreSQL also creates unique
+indexes for primary and unique constraints. Reports' user/session identifiers
+and match message sender IDs are text without foreign keys. MongoDB collections
+are `match_sessions` and `match_messages`; Qdrant uses `helo_profiles`.
 
 ### Migration ledger
 

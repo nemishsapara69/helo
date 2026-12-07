@@ -9,6 +9,8 @@
   padding: 0;
   border: 0;
   background-color: #f9f9f3;
+  pointer-events: none;
+  z-index: 100;
 }
 
 .intro[open] {

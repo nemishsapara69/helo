@@ -6,7 +6,7 @@ import { SiteIntro } from '@/components/layout/SiteIntro';
 import { initializeTheme } from '@/features/theme/theme';
 import '@/styles/index.css';
 
-const title = 'Helo — Meet New People, Instantly';
+const title = 'Helo| Meet New People, Instantly';
 const description = 'Meet new people around the world with instant 1-on-1 video, audio, and translated text chat.';
 
 export const metadata: Metadata = {

@@ -33,8 +33,8 @@ export function Header() {
 
   const handleLogout = async () => {
     closeDrawer();
-    await logout();
     router.push('/');
+    await logout();
   };
 
   return (

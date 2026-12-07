@@ -5,6 +5,7 @@ import {
   Camera,
   CameraOff,
   Flag,
+  AlertTriangle,
   Mic,
   MicOff,
   PhoneOff,
@@ -22,6 +23,7 @@ interface CallControlsProps {
   camEnabled: boolean;
   hasCamera: boolean;
   canRetryCamera: boolean;
+  mediaNotice?: string | null;
   icebreakerLoading: boolean;
   mode: string;
   isInActiveSession: boolean;
@@ -47,6 +49,7 @@ export function CallControls({
   camEnabled,
   hasCamera,
   canRetryCamera,
+  mediaNotice,
   icebreakerLoading,
   mode,
   isInActiveSession,
@@ -68,7 +71,26 @@ export function CallControls({
   if (isRequestingMedia) micLabel = 'Requesting microphone…';
 
   let cameraLabel = camEnabled ? 'Turn camera off' : 'Turn camera on';
-  if (!hasCamera) cameraLabel = canRetryCamera ? 'Enable camera' : 'Camera unavailable';
+  if (mediaNotice?.startsWith('Requesting camera')) {
+    cameraLabel = 'Requesting camera…';
+  } else if (isRequestingMedia) {
+    cameraLabel = 'Requesting media…';
+  } else if (!hasCamera) {
+    const cameraUnavailable = mediaNotice?.toLowerCase().includes('camera unavailable') ?? false;
+    cameraLabel = canRetryCamera
+      ? cameraUnavailable
+        ? 'Retry camera'
+        : 'Enable camera'
+      : 'Camera unavailable';
+  }
+  const cameraUnavailable = mediaNotice?.toLowerCase().includes('camera unavailable') ?? false;
+  const cameraButtonText = cameraUnavailable ? 'Camera unavailable' : cameraLabel;
+  const cameraAriaLabel = cameraUnavailable ? 'Retry camera' : cameraLabel;
+
+  const icebreakerDisabled = icebreakerLoading || !isInActiveSession;
+  const reportDisabled = !canReport;
+  const blockDisabled = !isInActiveSession;
+  const endDisabled = chatState === 'idle' || chatState === 'disconnected';
 
   return (
     <div className="ui-card px-4 py-3 flex flex-wrap items-center justify-between gap-3 transition-colors">
@@ -91,22 +113,30 @@ export function CallControls({
         <button
           type="button"
           onClick={onToggleCam}
-          aria-label={cameraLabel}
+          aria-label={cameraAriaLabel}
           disabled={isRequestingMedia || (!hasCamera && !canRetryCamera)}
+          title={
+            cameraUnavailable
+              ? 'Camera unavailable. Check browser permission and your camera device.'
+              : undefined
+          }
           className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors cursor-pointer disabled:cursor-not-allowed ui-disabled ${
-            camEnabled
+            cameraUnavailable
+              ? 'border-warning bg-warning-soft text-warning hover:bg-hover'
+              : camEnabled
               ? 'border-field-line bg-subtle text-neutral-800 dark:text-white hover:bg-hover'
               : 'border-danger bg-danger-soft text-danger'
           }`}
         >
-          {camEnabled ? <Camera className="w-4 h-4" /> : <CameraOff className="w-4 h-4" />}
-          <span className="hidden sm:inline">{hasCamera ? (camEnabled ? 'Camera' : 'Cam off') : cameraLabel}</span>
+          {cameraUnavailable ? <AlertTriangle className="w-4 h-4" /> : camEnabled ? <Camera className="w-4 h-4" /> : <CameraOff className="w-4 h-4" />}
+          <span className="hidden sm:inline">{hasCamera ? (camEnabled ? 'Camera' : 'Cam off') : cameraButtonText}</span>
         </button>
 
         <button
           type="button"
           onClick={onRequestIcebreaker}
-          disabled={icebreakerLoading}
+          disabled={icebreakerDisabled}
+          title={!isInActiveSession ? 'Start a chat to use Icebreaker' : undefined}
           className="inline-flex items-center gap-1.5 rounded-lg border border-field-line bg-subtle px-3 py-2 text-xs font-medium text-ink hover:bg-hover ui-disabled cursor-pointer"
         >
           <Sparkles className="w-4 h-4 text-accent" />
@@ -139,7 +169,8 @@ export function CallControls({
         <button
           type="button"
           onClick={onReport}
-          disabled={!canReport}
+          disabled={reportDisabled}
+          title={reportDisabled ? 'Report is available after you are matched' : undefined}
           className="inline-flex items-center gap-1.5 rounded-lg border border-field-line bg-subtle px-3 py-2 text-xs font-medium text-ink hover:bg-hover ui-disabled cursor-pointer"
         >
           <Flag className="w-4 h-4 text-warning" />
@@ -149,7 +180,8 @@ export function CallControls({
         <button
           type="button"
           onClick={onBlock}
-          disabled={!isInActiveSession}
+          disabled={blockDisabled}
+          title={blockDisabled ? 'Block is available after you are matched' : undefined}
           className="inline-flex items-center gap-1.5 rounded-lg border border-field-line bg-subtle px-3 py-2 text-xs font-medium text-ink hover:bg-hover ui-disabled cursor-pointer"
         >
           <Ban className="w-4 h-4 text-danger" />
@@ -159,11 +191,13 @@ export function CallControls({
         <button
           type="button"
           onClick={onEnd}
-          disabled={chatState === 'idle' || chatState === 'disconnected'}
+          aria-label="End call"
+          disabled={endDisabled}
+          title={endDisabled ? 'There is no active chat to end' : undefined}
           className="inline-flex items-center gap-1.5 rounded-lg bg-danger-action px-3.5 py-2 text-xs font-semibold text-white hover:bg-danger-hover ui-disabled cursor-pointer"
         >
           <PhoneOff className="w-4 h-4" />
-          <span>End</span>
+          <span>End call</span>
         </button>
       </div>
     </div>

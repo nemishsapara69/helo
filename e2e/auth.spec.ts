@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { PASSWORD, expectPath, signupThroughUi, uniqueEmail } from './helpers';
+import { PASSWORD, expectPath, readVerificationCode, signupThroughUi, uniqueEmail } from './helpers';
 
 test.describe('authentication', () => {
   test('signup, session restore, logout, and login', async ({ page }) => {
@@ -41,6 +41,27 @@ test.describe('authentication', () => {
 
     await expect(page.getByRole('alert').filter({ hasText: 'Invalid email or password.' })).toBeVisible();
     await expectPath(page, '/login');
+  });
+
+  test('rejects a wrong verification code and throttles an immediate resend', async ({ page }) => {
+    const email = uniqueEmail('wrong-code');
+    await page.goto('/login?tab=signup');
+    await page.locator('#signup-name').fill('OTP Test');
+    await page.locator('#signup-dob').fill('1990-01-01');
+    await page.locator('#signup-email').fill(email);
+    await page.locator('#signup-password').fill(PASSWORD);
+    await page.getByRole('checkbox', { name: /at least 18/ }).check();
+    await page.getByRole('checkbox', { name: /Community Safety Guidelines/ }).check();
+    await page.getByRole('button', { name: 'Create account & enter chat' }).click();
+    const actual = await readVerificationCode(email);
+    await page.getByLabel('Verification code').fill(actual === '000000' ? '000001' : '000000');
+    await page.getByRole('button', { name: 'Verify email' }).click();
+    await expect(page.getByRole('alert').filter({ hasText: 'Invalid or expired' })).toBeVisible();
+    await page.getByRole('button', { name: 'Resend code' }).click();
+    await expect(page.getByRole('alert').filter({ hasText: 'Please wait' })).toBeVisible();
+    await page.getByLabel('Verification code').fill(actual);
+    await page.getByRole('button', { name: 'Verify email' }).click();
+    await expectPath(page, '/chat');
   });
 });
 

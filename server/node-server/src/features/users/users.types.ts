@@ -24,6 +24,8 @@ export interface UserRow {
   created_at: Date;
   updated_at: Date;
   deleted_at: Date | null;
+  email_verified_at: Date | null;
+  account_status: string;
 }
 
 export interface CreateUserInput {

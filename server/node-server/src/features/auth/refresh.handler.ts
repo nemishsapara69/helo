@@ -19,7 +19,7 @@ export async function refreshHandler(req: Request, res: Response): Promise<void>
   }
 
   const user = await findUserById(payload.sub);
-  if (!user || user.banned) {
+  if (!user || user.banned || !user.email_verified_at || user.account_status !== 'ACTIVE') {
     clearRefreshCookie(res);
     throw unauthorized('Account unavailable.');
   }

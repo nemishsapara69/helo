@@ -66,6 +66,7 @@ export async function authenticate(email: string, password: string): Promise<Use
     throw unauthorized('Invalid email or password.');
   }
   if (user.banned) throw forbidden('This account has been suspended for community safety.');
+  if (user.account_status !== 'ACTIVE') throw unauthorized('Account unavailable.');
   return user;
 }
 

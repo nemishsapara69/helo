@@ -47,6 +47,8 @@ jobs:
           npm --prefix client ci
       - name: File size budget
         run: node scripts/check-file-size.mjs
+      - name: Database documentation sync
+        run: npm run db:docs:check
       - name: Typecheck
         run: |
           npm --prefix server/node-server run typecheck
@@ -64,6 +66,9 @@ jobs:
     name: End-to-end (Playwright)
     runs-on: ubuntu-latest
     services:
+      mailpit:
+        image: axllent/mailpit:latest
+        ports: ['1025:1025', '8025:8025']
       postgres:
         image: postgres:17-alpine
         env:

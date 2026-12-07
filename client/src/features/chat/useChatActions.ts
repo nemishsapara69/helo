@@ -30,6 +30,7 @@ export function useChatActions({ prefs, session, call, user }: UseChatActionsArg
     setIcebreaker,
     setFriendSent,
     setFriendReceived,
+    setStatusBanner,
     typingTimeoutRef,
   } = session;
   const {
@@ -41,6 +42,7 @@ export function useChatActions({ prefs, session, call, user }: UseChatActionsArg
     stopLocalMedia,
     hasCamera,
     toggleCamera,
+    setMediaNotice,
   } = call;
 
   const joinQueue = useCallback(
@@ -54,8 +56,11 @@ export function useChatActions({ prefs, session, call, user }: UseChatActionsArg
       setSpeedTimer(null);
       setRatingSubmitted(null);
 
-      await ensureLocalMedia(callMode);
+      // Enter the visible searching state before waiting for a browser media
+      // permission prompt. Otherwise the controls look unresponsive while
+      // getUserMedia is pending.
       setChatState('searching');
+      await ensureLocalMedia(callMode);
       socketRef.current?.emit('join-queue', {
         token: getAccessToken(),
         displayName: user?.display_name,
@@ -106,13 +111,14 @@ export function useChatActions({ prefs, session, call, user }: UseChatActionsArg
     setPartner(null);
     setSessionId(null);
     setChatState('disconnected');
+    setStatusBanner('Call ended.');
   };
 
   const handleToggleMic = () => {
     if (hasMic) {
       toggleMic();
     } else if (!isInActiveSession) {
-      void ensureLocalMedia(callMode);
+      void ensureLocalMedia(callMode, false, 'microphone');
     }
   };
 
@@ -120,7 +126,8 @@ export function useChatActions({ prefs, session, call, user }: UseChatActionsArg
     if (hasCamera) {
       toggleCamera();
     } else if (!isInActiveSession) {
-      void ensureLocalMedia('video', true);
+      setMediaNotice('Requesting camera access…');
+      void ensureLocalMedia('video', true, 'camera');
     }
   };
 

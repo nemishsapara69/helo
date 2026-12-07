@@ -1,7 +1,7 @@
 'use client';
 
 import type { RefObject } from 'react';
-import { Sparkles, X } from 'lucide-react';
+import { AlertTriangle, Sparkles, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { PersonAvatar } from '@/components/ui/Avatar';
 import { VoiceWaveformGraphic } from '@/components/graphics/LiveMatchGraphic';
@@ -19,6 +19,8 @@ interface StageViewportProps {
   mode: string;
   callMode: CallMode;
   camEnabled: boolean;
+  localDisplayName: string;
+  localAvatar?: string;
   countryFilter: string;
   speedTimer: number | null;
   sharedInterests: string[];
@@ -39,6 +41,8 @@ export function StageViewport({
   mode,
   callMode,
   camEnabled,
+  localDisplayName,
+  localAvatar,
   countryFilter,
   speedTimer,
   sharedInterests,
@@ -173,12 +177,17 @@ export function StageViewport({
           className={`w-full h-full object-cover ${camEnabled ? 'block' : 'hidden'}`}
         />
         {!camEnabled && (
-          <div className="w-full h-full flex items-center justify-center text-xs text-muted">
-            Camera off
+          <div className="w-full h-full flex flex-col items-center justify-center gap-2 bg-panel pb-4 text-xs text-muted">
+            <PersonAvatar name={localDisplayName} src={localAvatar} size="lg" />
+            <span className="max-w-[90%] truncate">{localDisplayName}</span>
           </div>
         )}
-        <span className="absolute bottom-1.5 left-1.5 rounded bg-black/60 px-1.5 py-0.5 text-[11px] font-medium text-white">
+        <span className="absolute top-1.5 left-1.5 rounded bg-black/60 px-1.5 py-0.5 text-[11px] font-medium text-white">
           You
+        </span>
+        <span className="absolute top-1.5 right-1.5 inline-flex items-center gap-1 rounded bg-black/60 px-1.5 py-0.5 text-[11px] font-medium text-white">
+          <AlertTriangle className="h-3 w-3 text-warning" />
+          Camera off
         </span>
       </div>
     </div>

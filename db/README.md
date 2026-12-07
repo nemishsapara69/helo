@@ -3,6 +3,11 @@
 This folder is the **single source of truth for the schema**. The API never creates
 tables at runtime; `server/node-server/src/db/migrate.ts` applies these files in order.
 
+The generated [database schema reference](../docs/DATABASE.md) is checked against
+these migrations in CI. After adding or changing a migration, run
+`npm run db:docs` and commit the generated document. Use `npm run db:docs:check`
+to verify synchronization locally.
+
 It is deliberately self-contained so it can be split into its own repository later:
 
 ```bash

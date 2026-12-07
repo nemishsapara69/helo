@@ -28,8 +28,10 @@ by `/api/auth/refresh`.
 
 | Method | Path | Auth | Body | Response |
 |---|---|---|---|---|
-| POST | `/api/auth/signup` | – | `display_name, email, password, dob, age_confirmed, terms_accepted, [gender, country, interests, language, avatar, marketing_consent]` | 201 `{ accessToken, user }` + refresh cookie |
-| POST | `/api/auth/login` | – | `email, password` | `{ accessToken, user }` + refresh cookie |
+| POST | `/api/auth/signup` | – | `display_name, email, password, dob, age_confirmed, terms_accepted, [gender, country, interests, language, avatar, marketing_consent]` | 202 `{ verificationToken, email }`; no session until verification |
+| POST | `/api/auth/login` | – | `email, password` | Verified: 200 `{ accessToken, user }` + refresh cookie. Unverified: 202 `{ verificationToken, email }` |
+| POST | `/api/auth/verify-email` | verification token | `{ verificationToken, code }` | 200 `{ accessToken, user }` + refresh cookie; code is single-use |
+| POST | `/api/auth/resend-verification` | verification token | `{ verificationToken }` | `{ verificationToken, email }`; 429 if sending is rate-limited |
 | POST | `/api/auth/refresh` | cookie | – | `{ accessToken, user }`; requires same-origin or `X-Requested-With` |
 | POST | `/api/auth/logout` | – | – | `{ ok: true }`, clears cookie |
 | POST | `/api/auth/forgot-password` | – | `email` | `{ ok, message }` — identical for unknown emails |
@@ -39,6 +41,16 @@ Signup rules: display name 2–40 chars, password ≥ 8, age 18–120 computed f
 `dob`, both consent flags must be `true`, at most 5 known interests. Slug is
 derived from the display name with a numeric suffix on collision. `trust_score`
 starts at 95.
+
+Email codes expire after ten minutes, allow five incorrect guesses, and are
+stored as keyed hashes. Sending is limited per account to once per minute and
+five times per hour. Existing unverified accounts must sign in and verify; old
+access and refresh tokens do not grant access until verification. Verification
+uses `GMAIL_EMAIL_FROM` and `GMAIL_APP_PASSWORD`, or the configured SMTP server.
+If verification email delivery fails, the user can retry by signing in again.
+Email templates use a publicly hosted Helo logo rather than a MIME image
+attachment. `EMAIL_LOGO_URL` optionally overrides the default with a public
+HTTPS image URL; recipients may need to enable remote images in their mail app.
 
 ## Users
 

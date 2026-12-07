@@ -79,6 +79,8 @@ docker compose up --build
 - [Architecture](docs/ARCHITECTURE.md)
 - [API reference](docs/API.md)
 - [Database](db/README.md)
+- [Generated database schema](docs/DATABASE.md)
+- [User plans and permissions](docs/UserPlan.md)
 - [Testing](docs/TESTING.md)
 - [Operations](docs/RUNBOOK.md)
 - [Seed user credentials](docs/test-users.txt)

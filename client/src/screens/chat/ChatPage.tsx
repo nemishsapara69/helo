@@ -84,7 +84,7 @@ export function ChatPage() {
             </div>
           )}
 
-          {call.mediaNotice && (
+          {call.mediaNotice && !call.mediaNotice.toLowerCase().includes('camera unavailable') && (
             <div className="rounded-lg border border-line bg-panel px-4 py-2 text-xs text-muted">
               {call.mediaNotice}
             </div>
@@ -97,6 +97,8 @@ export function ChatPage() {
             hasRemoteStream={call.hasRemoteStream}
             negotiatedCallMode={session.negotiatedCallMode}
             partner={session.partner}
+            localDisplayName={user?.display_name || 'You'}
+            localAvatar={user?.avatar}
             chatState={session.chatState}
             mode={prefs.mode}
             callMode={prefs.callMode}
@@ -118,6 +120,7 @@ export function ChatPage() {
             isRequestingMedia={call.isRequestingMedia}
             canRetryMic={!actions.isInActiveSession}
             camEnabled={call.camEnabled && controlCallMode === 'video'}
+            mediaNotice={call.mediaNotice}
             icebreakerLoading={session.icebreakerLoading}
             mode={prefs.mode}
             isInActiveSession={actions.isInActiveSession}

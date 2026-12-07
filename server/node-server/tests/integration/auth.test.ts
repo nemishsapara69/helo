@@ -1,8 +1,9 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
 import type { Express } from 'express';
 import { testApp, signup, nextEmail } from '../helpers/app';
 import { closeDatabase, migrateUp, truncateAll } from '../helpers/db';
+import * as mailer from '../../src/lib/mailer';
 
 let app: Express;
 
@@ -20,8 +21,10 @@ afterAll(async () => {
 });
 
 describe('POST /api/auth/signup', () => {
-  it('creates an account and returns an access token without the password hash', async () => {
+  it('creates an account and requires email verification before returning a session', async () => {
     const email = nextEmail();
+    let message = '';
+    const spy = vi.spyOn(mailer, 'sendMail').mockImplementation(async (mail) => { message = mail.text; });
     const res = await request(app)
       .post('/api/auth/signup')
       .send({
@@ -36,12 +39,15 @@ describe('POST /api/auth/signup', () => {
         terms_accepted: true,
       });
 
-    expect(res.status).toBe(201);
-    expect(res.body.accessToken).toBeTypeOf('string');
-    expect(res.body.user.email).toBe(email);
-    expect(res.body.user.slug).toBe('ada-lovelace');
-    expect(res.body.user.password_hash).toBeUndefined();
-    expect(res.headers['set-cookie']?.[0]).toContain('helo_refresh=');
+    spy.mockRestore();
+    expect(res.status).toBe(202);
+    expect(res.body.accessToken).toBeUndefined();
+    const verified = await request(app).post('/api/auth/verify-email').send({ verificationToken: res.body.verificationToken, code: message.match(/\b\d{6}\b/)?.[0] });
+    expect(verified.status).toBe(200);
+    expect(verified.body.user.email).toBe(email);
+    expect(verified.body.user.slug).toBe('ada-lovelace');
+    expect(verified.body.user.password_hash).toBeUndefined();
+    expect(verified.headers['set-cookie']?.[0]).toContain('helo_refresh=');
   });
 
   it('rejects an under-18 date of birth', async () => {

@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { env } from '../config/env';
 
-export type TokenType = 'access' | 'refresh' | 'admin';
+export type TokenType = 'access' | 'refresh' | 'admin' | 'email_verification';
 
 export interface TokenPayload {
   sub: string;

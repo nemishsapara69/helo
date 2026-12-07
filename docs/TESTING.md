@@ -68,6 +68,9 @@ docker run -d --name helo-test-pg -p 55432:5432 \
   postgres:17-alpine
 # or reuse an existing container; the setup creates helo_e2e if it is missing
 
+# Local SMTP capture: never point these tests at a real mailbox.
+docker run -d --name helo-test-mail -p 1025:1025 -p 8025:8025 axllent/mailpit:latest
+
 npm --prefix e2e test
 ```
 
@@ -86,6 +89,9 @@ The runner starts two web servers on fixed ports:
 Override them with `E2E_API_PORT` / `E2E_WEB_PORT` if they clash with a local
 dev server. The API and web servers are never reused, so a stale dev server on
 those ports fails loudly instead of silently testing the wrong database.
+The tests also require Mailpit on SMTP port 1025 and HTTP port 8025. Override
+these with `E2E_SMTP_PORT` and `E2E_MAIL_API`; the API process explicitly clears
+Gmail credentials so test messages are sent only to the local capture server.
 
 Run a single file or test:
 
@@ -122,7 +128,7 @@ On failure Playwright keeps a trace, screenshot, and the HTML report under
 `.github/workflows/ci.yml` runs four verification jobs.
 
 1. `quality` — file-size budget, typecheck, server tests, client tests, builds.
-2. `e2e` — Postgres service, Playwright Chromium, full E2E suite. The trace and
+2. `e2e` — Postgres and Mailpit services, Playwright Chromium, full E2E suite. The trace and
    report are uploaded on failure.
 3. `python` — runs the FastAPI tests.
 4. `docker` — builds and starts the Compose stack, then checks routing and restores a database snapshot.

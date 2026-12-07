@@ -5,7 +5,8 @@ import type { CommunityProfileDTO } from '@shared/types';
 export const USER_COLUMNS = `
   id, slug, email, display_name, password_hash, dob, gender, country, bio, avatar,
   interests, language, auto_translate, default_mode, notif_email, notif_push,
-  marketing_consent, trust_score, banned, banned_reason, created_at, updated_at, deleted_at
+  marketing_consent, trust_score, banned, banned_reason, created_at, updated_at, deleted_at,
+  email_verified_at, account_status
 `;
 
 export async function findUserById(id: string): Promise<UserRow | null> {
@@ -34,7 +35,8 @@ export async function findUserBySlug(slug: string): Promise<UserRow | null> {
 
 export async function findPublicProfile(slug: string): Promise<UserRow | null> {
   const result = await query<UserRow>(
-    `SELECT ${USER_COLUMNS} FROM users WHERE slug = $1 AND banned = false AND deleted_at IS NULL`,
+    `SELECT ${USER_COLUMNS} FROM users WHERE slug = $1 AND banned = false AND deleted_at IS NULL
+      AND email_verified_at IS NOT NULL AND account_status = 'ACTIVE'`,
     [slug]
   );
   return result.rows[0] ?? null;
@@ -45,6 +47,7 @@ export async function listRecentCommunityProfiles(): Promise<CommunityProfileDTO
     `SELECT slug, display_name, country, avatar
        FROM users
       WHERE banned = false AND deleted_at IS NULL AND avatar <> ''
+        AND email_verified_at IS NOT NULL AND account_status = 'ACTIVE'
       ORDER BY created_at DESC, slug ASC
       LIMIT 6`
   );

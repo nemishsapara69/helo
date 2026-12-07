@@ -13,16 +13,18 @@ import { StoryCategoryFilter } from './StoryCategoryFilter';
 import { StoryCard } from './StoryCard';
 import { StoryViewer } from './StoryViewer';
 import { StoryCreateModal } from './StoryCreateModal';
+import { StoryAuthPromptModal } from './StoryAuthPromptModal';
 import { useStoryCreator } from './useStoryCreator';
 
 export function StoriesPage() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const [stories, setStories] = useState<StoryItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const [progress, setProgress] = useState(0);
   const [createOpen, setCreateOpen] = useState(false);
+  const [authPromptOpen, setAuthPromptOpen] = useState(false);
 
   const creator = useStoryCreator({
     user,
@@ -69,6 +71,15 @@ export function StoriesPage() {
 
   const activeViewerStory = viewerIndex !== null ? stories[viewerIndex] : null;
 
+  const handleCreateStoryClick = () => {
+    if (authLoading) return;
+    if (!user) {
+      setAuthPromptOpen(true);
+      return;
+    }
+    setCreateOpen(true);
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-white dark:bg-[#0E0A1C] text-neutral-900 dark:text-neutral-100 transition-colors">
       <Header />
@@ -87,7 +98,8 @@ export function StoriesPage() {
               </div>
               <button
                 type="button"
-                onClick={() => setCreateOpen(true)}
+                onClick={handleCreateStoryClick}
+                disabled={authLoading}
                 className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 transition-colors shrink-0 cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
@@ -156,6 +168,8 @@ export function StoriesPage() {
       {createOpen && (
         <StoryCreateModal creator={creator} onClose={() => setCreateOpen(false)} />
       )}
+
+      {authPromptOpen && <StoryAuthPromptModal onClose={() => setAuthPromptOpen(false)} />}
 
       <Footer />
     </div>

@@ -26,6 +26,20 @@ export interface SignupOptions {
   password?: string;
 }
 
+export async function readVerificationCode(email: string): Promise<string> {
+  const api = process.env.E2E_MAIL_API ?? 'http://127.0.0.1:8025';
+  let code = '';
+  await expect.poll(async () => {
+    const listing = await fetch(`${api}/api/v1/messages`).then((res) => res.json()) as { messages: Array<{ ID: string; Subject: string; To: Array<{ Address: string }> }> };
+    const message = listing.messages.find((item) => item.Subject === 'Your Helo verification code' && item.To.some((recipient) => recipient.Address === email));
+    if (!message) return false;
+    const detail = await fetch(`${api}/api/v1/message/${message.ID}`).then((res) => res.json()) as { Text: string };
+    code = detail.Text.match(/\b\d{6}\b/)?.[0] ?? '';
+    return Boolean(code);
+  }, { timeout: 15000 }).toBe(true);
+  return code;
+}
+
 /** Drives the real signup form and lands on /chat. */
 export async function signupThroughUi(page: Page, options: SignupOptions): Promise<void> {
   const password = options.password ?? PASSWORD;
@@ -42,6 +56,11 @@ export async function signupThroughUi(page: Page, options: SignupOptions): Promi
   await page.getByRole('checkbox', { name: /Community Safety Guidelines/ }).check();
 
   await page.getByRole('button', { name: 'Create account & enter chat' }).click();
+
+  await expect(page.getByText(/Check your email/)).toBeVisible();
+  const code = await readVerificationCode(options.email);
+  await page.getByLabel('Verification code').fill(code);
+  await page.getByRole('button', { name: 'Verify email' }).click();
 
   await expectPath(page, '/chat');
   await expect(page.getByRole('button', { name: 'Start matching' })).toBeVisible();

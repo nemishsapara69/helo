@@ -14,6 +14,8 @@ import { refreshHandler } from './refresh.handler';
 import { logoutHandler } from './logout.handler';
 import { forgotPasswordHandler } from './forgot-password.handler';
 import { resetPasswordHandler } from './reset-password.handler';
+import { resendVerificationHandler, verifyEmailHandler } from './verification.handlers';
+import { z } from 'zod';
 
 const signupLimit = rateLimit({ windowMs: 60 * 60_000, max: 10 });
 const loginLimit = rateLimit({ windowMs: 15 * 60_000, max: 20 });
@@ -23,6 +25,8 @@ export const authRouter = Router();
 
 authRouter.post('/signup', signupLimit, validateBody(signupSchema), asyncHandler(signupHandler));
 authRouter.post('/login', loginLimit, validateBody(loginSchema), asyncHandler(loginHandler));
+authRouter.post('/verify-email', loginLimit, validateBody(z.object({ verificationToken: z.string().min(1), code: z.string().regex(/^\d{6}$/) })), asyncHandler(verifyEmailHandler));
+authRouter.post('/resend-verification', loginLimit, validateBody(z.object({ verificationToken: z.string().min(1) })), asyncHandler(resendVerificationHandler));
 authRouter.post('/refresh', asyncHandler(refreshHandler));
 authRouter.post('/logout', logoutHandler);
 authRouter.post(

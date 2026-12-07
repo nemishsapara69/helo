@@ -4,7 +4,9 @@
   "version": "0.1.0",
   "scripts": {
     "db:save": "./scripts/db-save.sh",
-    "db:reset": "./scripts/db-reset.sh"
+    "db:reset": "./scripts/db-reset.sh",
+    "db:docs": "node scripts/generate-database-doc.mjs",
+    "db:docs:check": "node scripts/generate-database-doc.mjs --check"
   }
 }
 

@@ -15,7 +15,7 @@ export async function requireAuth(req: Request, _res: Response, next: NextFuncti
     return;
   }
   const user = await findUserById(payload.sub);
-  if (!user) {
+  if (!user || !user.email_verified_at || user.account_status !== 'ACTIVE') {
     next(unauthorized('Account not found.'));
     return;
   }
@@ -36,7 +36,8 @@ export async function attachUserIfPresent(req: Request, _res: Response, next: Ne
   }
   const payload = verifyToken(header.slice(7), 'access');
   if (payload) {
-    req.user = (await findUserById(payload.sub)) ?? undefined;
+    const user = await findUserById(payload.sub);
+    if (user?.email_verified_at && user.account_status === 'ACTIVE' && !user.banned) req.user = user;
   }
   next();
 }

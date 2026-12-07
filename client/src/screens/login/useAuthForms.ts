@@ -3,8 +3,10 @@ import type { ChangeEvent, FormEvent } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { apiRequest, type UserProfile } from '@/lib/api';
 import { useAuth } from '@/features/auth/context/AuthContext';
+import { useEmailVerification } from './useEmailVerification';
 
-export type AuthTab = 'login' | 'signup' | 'forgot';
+export type AuthTab = 'login' | 'signup' | 'forgot' | 'verify';
+type AuthResult = { accessToken: string; user: UserProfile } | { verificationToken: string; email: string };
 
 export function useAuthForms() {
   const { setSession } = useAuth();
@@ -38,6 +40,20 @@ export function useAuthForms() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const verification = useEmailVerification({
+    setSubmitting, setError, setNotice,
+    onSuccess: (token, user) => { setSession(token, user); router.replace(from); },
+  });
+
+  const completeAuth = (result: AuthResult) => {
+    if ('verificationToken' in result) {
+      verification.begin(result);
+      setTab('verify');
+      return;
+    }
+    setSession(result.accessToken, result.user);
+    router.replace(from);
+  };
 
   const toggleInterest = (item: string) => {
     setInterests((prev) =>
@@ -71,12 +87,11 @@ export function useAuthForms() {
     setSubmitting(true);
     setError(null);
     try {
-      const res = await apiRequest<{ accessToken: string; user: UserProfile }>('/api/auth/login', {
+      const res = await apiRequest<AuthResult>('/api/auth/login', {
         method: 'POST',
         body: JSON.stringify({ email: loginEmail, password: loginPassword }),
       });
-      setSession(res.accessToken, res.user);
-      router.replace(from);
+      completeAuth(res);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to log in.');
     } finally {
@@ -89,7 +104,7 @@ export function useAuthForms() {
     setSubmitting(true);
     setError(null);
     try {
-      const res = await apiRequest<{ accessToken: string; user: UserProfile }>('/api/auth/signup', {
+      const res = await apiRequest<AuthResult>('/api/auth/signup', {
         method: 'POST',
         body: JSON.stringify({
           display_name: displayName,
@@ -106,8 +121,7 @@ export function useAuthForms() {
           marketing_consent: marketingConsent,
         }),
       });
-      setSession(res.accessToken, res.user);
-      router.replace(from);
+      completeAuth(res);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to create account.');
     } finally {
@@ -175,6 +189,9 @@ export function useAuthForms() {
     handleLogin,
     handleSignup,
     handleForgot,
+    verificationEmail: verification.email,
+    handleVerify: verification.handleVerify,
+    handleResend: verification.handleResend,
   };
 }
 

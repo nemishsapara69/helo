@@ -8,6 +8,8 @@ interface UseChatMediaArgs {
   setNegotiatedCallMode: (mode: CallMode) => void;
 }
 
+type MediaIntent = 'call' | 'camera' | 'microphone';
+
 export function useChatMedia({ setChatState, setNegotiatedCallMode }: UseChatMediaArgs) {
   const [micEnabled, setMicEnabled] = useState(false);
   const [camEnabled, setCamEnabled] = useState(false);
@@ -63,19 +65,27 @@ export function useChatMedia({ setChatState, setNegotiatedCallMode }: UseChatMed
   }, []);
 
   const ensureLocalMedia = useCallback(
-    async (requestedMode: CallMode, retryCamera = false) => {
-      if (requestedMode === 'text') {
+    async (requestedMode: CallMode, retryCamera = false, intent: MediaIntent = 'call') => {
+      if (requestedMode === 'text' && intent === 'call') {
         stopLocalMedia();
         return null;
       }
-      if (!retryCamera && capturedModeRef.current === requestedMode &&
-          localStreamRef.current?.getAudioTracks().some(track => track.readyState === 'live')) {
+
+      const wantsCamera = intent === 'camera' || (intent === 'call' && requestedMode === 'video');
+      const wantsMicrophone = intent === 'microphone' || (intent === 'call' && requestedMode !== 'text');
+      const hasLiveCamera = localStreamRef.current?.getVideoTracks().some(track => track.readyState === 'live');
+      const hasLiveMicrophone = localStreamRef.current?.getAudioTracks().some(track => track.readyState === 'live');
+      if (!retryCamera && (!wantsCamera || hasLiveCamera) && (!wantsMicrophone || hasLiveMicrophone)) {
         return localStreamRef.current;
       }
       if (mediaRequestRef.current) return mediaRequestRef.current;
       const devices = navigator.mediaDevices;
       if (!devices?.getUserMedia) {
-        setMediaNotice('Microphone access requires HTTPS or localhost. Text chat is still available.');
+        setMediaNotice(
+          requestedMode === 'video'
+            ? 'Camera access requires HTTPS or localhost. Check the browser permission and camera device, then retry.'
+            : 'Microphone access requires HTTPS or localhost. Text chat is still available.'
+        );
         return null;
       }
 
@@ -84,11 +94,21 @@ export function useChatMedia({ setChatState, setNegotiatedCallMode }: UseChatMed
         let stream: MediaStream;
         let notice: string | null = null;
         try {
-          stream = await devices.getUserMedia({ video: requestedMode === 'video', audio: true });
+          stream = await devices.getUserMedia({ video: wantsCamera, audio: wantsMicrophone });
         } catch {
           if (generation !== mediaGenerationRef.current) return null;
+
+          const existing = localStreamRef.current;
+          if (intent === 'camera') {
+            setMediaNotice('Camera unavailable. Check your camera device or browser permission.');
+            return existing;
+          }
+          if (intent === 'microphone') {
+            setMediaNotice('Microphone unavailable. Check your input device or browser permission.');
+            return existing;
+          }
+
           try {
-            const existing = localStreamRef.current;
             if (requestedMode === 'video' && existing?.getAudioTracks().some(track => track.readyState === 'live')) {
               capturedModeRef.current = requestedMode;
               setMediaNotice('Camera unavailable. Your microphone and text chat are still available.');
@@ -99,7 +119,11 @@ export function useChatMedia({ setChatState, setNegotiatedCallMode }: UseChatMed
             notice = 'Camera unavailable. Your microphone and text chat are still available.';
           } catch {
             if (generation === mediaGenerationRef.current) {
-              setMediaNotice('Microphone unavailable. Check this site’s microphone permission and your input device, then try again. Text chat is still available.');
+              setMediaNotice(
+                requestedMode === 'video'
+                  ? 'Camera unavailable. Check browser permission and your camera device, then retry. Your microphone and text chat are still available.'
+                  : 'Microphone unavailable. Check this site’s microphone permission and your input device, then try again. Text chat is still available.'
+              );
             }
             return null;
           }
@@ -109,7 +133,22 @@ export function useChatMedia({ setChatState, setNegotiatedCallMode }: UseChatMed
           stream.getTracks().forEach(track => track.stop());
           return null;
         }
-        localStreamRef.current?.getTracks().forEach(track => track.stop());
+        const existing = localStreamRef.current;
+        if (existing && intent === 'camera') {
+          existing.getVideoTracks().forEach(track => track.stop());
+          stream = new MediaStream([
+            ...existing.getAudioTracks().filter(track => track.readyState === 'live'),
+            ...stream.getVideoTracks(),
+          ]);
+        } else if (existing && intent === 'microphone') {
+          existing.getAudioTracks().forEach(track => track.stop());
+          stream = new MediaStream([
+            ...existing.getVideoTracks().filter(track => track.readyState === 'live'),
+            ...stream.getAudioTracks(),
+          ]);
+        } else {
+          existing?.getTracks().forEach(track => track.stop());
+        }
         localStreamRef.current = stream;
         capturedModeRef.current = requestedMode;
         const audioTracks = stream.getAudioTracks().filter(track => track.readyState === 'live');
@@ -138,6 +177,14 @@ export function useChatMedia({ setChatState, setNegotiatedCallMode }: UseChatMed
         }
         setHasCamera(videoTracks.length > 0);
         setCamEnabled(videoTracks.length > 0 && cameraPreferenceRef.current);
+        if (wantsCamera && videoTracks.length === 0 && !notice) {
+          setMediaNotice(
+            'Camera unavailable. Check browser permission and your camera device, then retry. Your microphone and text chat are still available.'
+          );
+        }
+        if (wantsMicrophone && audioTracks.length === 0 && !notice) {
+          setMediaNotice('Microphone unavailable. Check your input device or browser permission.');
+        }
         return stream;
       };
 

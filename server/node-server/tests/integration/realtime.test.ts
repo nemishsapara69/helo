@@ -12,6 +12,7 @@ vi.mock('../../src/features/users/users.repo', async (importOriginal) => ({
   findUserById: async (id: string) => ({
     id, display_name: id, country: 'US', gender: 'non-binary', dob: '1995-01-01',
     interests: [], language: 'en', trust_score: 94, avatar: '', banned: false,
+    email_verified_at: new Date(), account_status: 'ACTIVE',
   }),
   listBlockedIds: async () => [],
 }));

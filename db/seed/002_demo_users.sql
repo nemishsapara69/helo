@@ -13,7 +13,7 @@ WITH fixtures AS (
 )
 INSERT INTO users (
   id, slug, email, display_name, password_hash, dob, gender, country, language,
-  bio, interests, auto_translate, notif_email, trust_score, created_at, updated_at
+  bio, interests, auto_translate, notif_email, trust_score, created_at, updated_at, email_verified_at
 )
 SELECT
   ('de000000-0000-4000-8000-' || lpad(i::text, 12, '0'))::uuid,
@@ -36,7 +36,8 @@ SELECT
   ARRAY[(ARRAY['Music','Cooking','Photography','Languages','Books','Movies'])[hobby], 'Travel'],
   i % 4 <> 0, false, 82 + (i * 13 % 19),
   TIMESTAMPTZ '2026-01-01T00:00:00Z' + i * INTERVAL '1 day',
-  TIMESTAMPTZ '2026-01-01T00:00:00Z' + i * INTERVAL '1 day'
+  TIMESTAMPTZ '2026-01-01T00:00:00Z' + i * INTERVAL '1 day',
+  now()
 FROM fixtures
 ON CONFLICT DO NOTHING;
 

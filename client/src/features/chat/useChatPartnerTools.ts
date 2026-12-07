@@ -49,7 +49,12 @@ export function useChatPartnerTools({ prefs, session, call }: UseChatPartnerTool
       });
       setIcebreaker(res.icebreaker);
     } catch (err) {
-      setStatusBanner(err instanceof Error ? err.message : 'Unable to generate icebreaker.');
+      const message = err instanceof Error ? err.message : '';
+      setStatusBanner(
+        message.includes('GEMINI_API_KEY')
+          ? 'Icebreaker is temporarily unavailable. Please try again later.'
+          : message || 'Unable to generate icebreaker.'
+      );
     } finally {
       setIcebreakerLoading(false);
     }

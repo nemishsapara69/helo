@@ -27,6 +27,12 @@ const schema = z.object({
   SMTP_PORT: z.coerce.number().default(587),
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
+  GMAIL_EMAIL_FROM: z.string().optional(),
+  GMAIL_APP_PASSWORD: z.string().optional(),
+  EMAIL_LOGO_URL: z.preprocess(
+    (value) => typeof value === 'string' && value.trim() === '' ? undefined : value,
+    z.string().url().refine((value) => new URL(value).protocol === 'https:', 'Must use HTTPS').optional()
+  ),
   MAIL_FROM: z.string().default('Helo <no-reply@helo.example.com>'),
   TURN_URL: z.string().optional(),
   TURN_USERNAME: z.string().optional(),
