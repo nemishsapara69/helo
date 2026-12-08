@@ -34,12 +34,12 @@ export function SettingsProfileSection({ form }: { form: SettingsForm }) {
           <input
             id="settings-avatar"
             type="file"
-            accept="image/*"
+            accept="image/jpeg,image/png,image/webp"
             onChange={form.handleAvatarUpload}
             className="hidden"
           />
           <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
-            PNG or JPG up to 200 KB
+            JPEG, PNG or WebP, automatically reduced to 200 KB
           </p>
         </div>
       </div>

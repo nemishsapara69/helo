@@ -1,6 +1,8 @@
 import { env } from '../config/env';
 
 const DEFAULT_LOGO_URL = 'https://raw.githubusercontent.com/nemishsapara69/helo/ef3229b1344709faea6039b2ee2a5b2c543c7a98/client/public/brand/logo.png';
+const SUPPORT_EMAIL = 'omchoksi01@gmail.com';
+const textFooter = () => `Helo · Chat. Connect. Belong.\n\nNeed help? Contact us at ${SUPPORT_EMAIL}\n© ${new Date().getFullYear()} Helo. All rights reserved.`;
 
 function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]!);
@@ -15,21 +17,26 @@ function layout(title: string, content: string): string {
 <h1 style="margin:30px 0 14px;font-size:24px;line-height:1.25;color:#191d3a;">${escapeHtml(title)}</h1>
 ${content}
 <p style="margin:32px 0 0;color:#626982;font-size:13px;line-height:1.5;">Helo · Chat. Connect. Belong.</p>
+<p style="margin:16px 0 0;color:#626982;font-size:13px;line-height:1.5;">Need help? Contact us at <a href="mailto:${SUPPORT_EMAIL}" style="color:#3446c4;">${SUPPORT_EMAIL}</a></p>
+<p style="margin:8px 0 0;color:#626982;font-size:12px;line-height:1.5;">© ${new Date().getFullYear()} Helo. All rights reserved.</p>
 </td></tr></table></td></tr></table></body></html>`;
 }
 
 export function verificationEmail(code: string) {
   if (!/^\d{6}$/.test(code)) throw new Error('Invalid verification code');
-  const content = `<p style="font-size:16px;line-height:1.6;">Enter this code in Helo to verify your email address:</p>
-<p style="margin:24px 0;padding:18px;background:#f1f3ff;border:1px solid #d6dcff;border-radius:10px;font-family:monospace;font-size:32px;font-weight:700;color:#3446c4;user-select:all;">${code}</p>
-<p style="font-size:14px;line-height:1.6;">You can select and copy the code above. It expires in 10 minutes and can only be used once.</p>
+  const loginUrl = `${env.APP_URL.replace(/\/+$/, '')}/login`;
+  const content = `<p style="font-size:16px;line-height:1.6;">Use this code to verify your email address and finish signing in to Helo:</p>
+<p style="margin:24px 0 8px;padding:18px;background:#f1f3ff;border:1px solid #d6dcff;border-radius:10px;font-family:monospace;font-size:32px;font-weight:700;color:#3446c4;">${code}</p>
+<p style="font-size:14px;line-height:1.6;">Select and copy the code above. It expires in 10 minutes and can be used once.</p>
+<p style="margin:28px 0;"><a href="${escapeHtml(loginUrl)}" style="display:inline-block;padding:14px 22px;border-radius:9px;background:#3948c9;color:#ffffff;text-decoration:none;font-size:15px;font-weight:700;">Sign in to Helo</a></p>
+<p style="font-size:14px;line-height:1.6;">Already on the verification screen? Return to it and enter your code. If you sign in again, use the most recent code sent to you.</p>
 <p style="font-size:14px;line-height:1.6;color:#626982;">If you didn’t request this code, you can safely ignore this email. Never share your code with anyone.</p>`;
-  return { subject: 'Your Helo verification code', text: `Your Helo verification code: ${code}\n\nCopy and enter this code in Helo. It expires in 10 minutes and can only be used once.\n\nIf you didn't request it, ignore this email. Never share your code.\n\nHelo · Chat. Connect. Belong.`, html: layout('Verify your email', content), attachments: [] };
+  return { subject: 'Your Helo verification code', text: `Your Helo verification code: ${code}\n\nSelect and copy this code, then enter it on the Helo verification screen. It expires in 10 minutes and can be used once.\n\nSign in to Helo: ${loginUrl}\nIf you sign in again, use the most recent code sent to you.\n\nIf you didn't request this code, ignore this email. Never share your code.\n\n${textFooter()}`, html: layout('Verify your email', content), attachments: [] };
 }
 
 export function welcomeEmail() {
   const content = '<p style="font-size:16px;line-height:1.6;">Your email is verified, and your Helo account is ready.</p><p style="font-size:16px;line-height:1.6;">Meet new people, share stories, and start a conversation whenever you’re ready.</p>';
-  return { subject: 'Welcome to Helo', text: 'Welcome to Helo! Your email is verified and your account is ready.\n\nChat. Connect. Belong.', html: layout('Welcome to Helo!', content), attachments: [] };
+  return { subject: 'Welcome to Helo', text: `Welcome to Helo! Your email is verified and your account is ready.\n\n${textFooter()}`, html: layout('Welcome to Helo!', content), attachments: [] };
 }
 
 export function passwordResetEmail(name: string, resetLink: string) {
@@ -38,5 +45,5 @@ export function passwordResetEmail(name: string, resetLink: string) {
   const content = `<p style="font-size:16px;line-height:1.6;">Hi ${safeName},</p><p style="font-size:16px;line-height:1.6;">We received a request to reset your Helo password. This link expires in one hour.</p>
 <p style="margin:28px 0;"><a href="${safeLink}" style="display:inline-block;padding:14px 22px;border-radius:9px;background:#3948c9;color:#ffffff;text-decoration:none;font-size:15px;font-weight:700;">Reset password</a></p>
 <p style="font-size:14px;line-height:1.6;color:#626982;">If you didn’t request this, you can safely ignore this email.</p>`;
-  return { subject: 'Reset your Helo password', text: `Hi ${name},\n\nReset your Helo password using this link (expires in one hour):\n${resetLink}\n\nIf you didn't request this, ignore this email.\n\nHelo · Chat. Connect. Belong.`, html: layout('Reset your password', content), attachments: [] };
+  return { subject: 'Reset your Helo password', text: `Hi ${name},\n\nReset your Helo password using this link (expires in one hour):\n${resetLink}\n\nIf you didn't request this, ignore this email.\n\n${textFooter()}`, html: layout('Reset your password', content), attachments: [] };
 }

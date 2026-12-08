@@ -177,9 +177,9 @@ export function StageViewport({
           className={`w-full h-full object-cover ${camEnabled ? 'block' : 'hidden'}`}
         />
         {!camEnabled && (
-          <div className="w-full h-full flex flex-col items-center justify-center gap-2 bg-panel pb-4 text-xs text-muted">
-            <PersonAvatar name={localDisplayName} src={localAvatar} size="lg" />
-            <span className="max-w-[90%] truncate">{localDisplayName}</span>
+          <div className="w-full h-full flex flex-col items-center justify-end gap-0.5 bg-panel pb-1 text-xs">
+            <PersonAvatar name={localDisplayName} src={localAvatar} size="md" />
+            <span title={localDisplayName} className="max-w-[90%] truncate font-medium text-ink">{localDisplayName}</span>
           </div>
         )}
         <span className="absolute top-1.5 left-1.5 rounded bg-black/60 px-1.5 py-0.5 text-[11px] font-medium text-white">

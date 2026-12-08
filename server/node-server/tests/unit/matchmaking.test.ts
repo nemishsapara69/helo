@@ -37,10 +37,14 @@ describe('matchmaking compatibility', () => {
     expect(areCompatible(entry(), entry())).toBe(false);
   });
 
+  it('does not match two tabs belonging to the same user', () => {
+    expect(areCompatible(entry(), entry({ socketId: 'other-tab' }))).toBe(false);
+  });
+
   it('enforces mode, gender, and country filters', () => {
     const a = entry({ genderFilter: 'female' });
     expect(areCompatible(a, entry({ socketId: 's2', gender: 'male' }))).toBe(false);
-    expect(areCompatible(a, entry({ socketId: 's2', gender: 'female' }))).toBe(true);
+    expect(areCompatible(a, entry({ socketId: 's2', userId: 'user-2', gender: 'female' }))).toBe(true);
     expect(areCompatible(entry({ countryFilter: 'Japan' }), entry({ socketId: 's2' }))).toBe(false);
     expect(areCompatible(entry(), entry({ socketId: 's2', mode: 'deep_talks' }))).toBe(false);
   });

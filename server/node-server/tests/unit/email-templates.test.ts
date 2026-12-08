@@ -4,6 +4,26 @@ import nodemailer from 'nodemailer';
 
 describe('branded email templates', () => {
   afterEach(() => { vi.unstubAllEnvs(); vi.resetModules(); });
+  it('includes a working Helo support link and current copyright in every email', () => {
+    for (const email of [verificationEmail('012345'), welcomeEmail(), passwordResetEmail('Person', 'https://example.test/reset')]) {
+      expect(email.html).toContain('mailto:omchoksi01@gmail.com');
+      expect(email.text).toContain('omchoksi01@gmail.com');
+      expect(email.html).toContain(`© ${new Date().getFullYear()} Helo. All rights reserved.`);
+      expect(email.text).toContain(`© ${new Date().getFullYear()} Helo. All rights reserved.`);
+    }
+  });
+  it('includes the configured sign-in URL and a copyable code in both versions without putting the code in the link', async () => {
+    vi.stubEnv('APP_URL', 'https://helo.example.test/');
+    vi.resetModules();
+    const { verificationEmail: render } = await import('../../src/lib/email-templates');
+    const email = render('012345');
+    expect(email.text).toContain('https://helo.example.test/login');
+    expect(email.html).toContain('href="https://helo.example.test/login"');
+    expect(email.html).toMatch(/sign in/i);
+    expect(email.text).toContain('012345');
+    expect(email.html).toContain('012345');
+    expect(email.html).not.toMatch(/href="[^"]*012345/);
+  });
   it('provides a contiguous, selectable verification code and a hosted Helo logo', () => {
     const email = verificationEmail('012345');
     expect(email.text).toContain('012345');

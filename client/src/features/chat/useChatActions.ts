@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import type { FormEvent } from 'react';
 import { getAccessToken, type UserProfile } from '@/lib/api';
 import type { ChatMedia } from './useChatMedia';
@@ -13,6 +13,8 @@ interface UseChatActionsArgs {
 }
 
 export function useChatActions({ prefs, session, call, user }: UseChatActionsArgs) {
+  const searchGeneration = useRef(0);
+  useEffect(() => () => { searchGeneration.current++; }, []);
   const { mode, callMode, genderFilter, countryFilter, language, interests, autoTranslate } = prefs;
   const {
     sessionId,
@@ -47,6 +49,7 @@ export function useChatActions({ prefs, session, call, user }: UseChatActionsArg
 
   const joinQueue = useCallback(
     async (overrideMode?: string) => {
+      const generation = ++searchGeneration.current;
       const targetMode = overrideMode || mode;
       session.setStatusBanner(null);
       setPartner(null);
@@ -61,6 +64,7 @@ export function useChatActions({ prefs, session, call, user }: UseChatActionsArg
       // getUserMedia is pending.
       setChatState('searching');
       await ensureLocalMedia(callMode);
+      if (generation !== searchGeneration.current) return;
       socketRef.current?.emit('join-queue', {
         token: getAccessToken(),
         displayName: user?.display_name,
@@ -104,6 +108,7 @@ export function useChatActions({ prefs, session, call, user }: UseChatActionsArg
   };
 
   const handleEndCall = () => {
+    searchGeneration.current++;
     cleanupPeerConnection();
     stopLocalMedia();
     socketRef.current?.emit('leave-session');

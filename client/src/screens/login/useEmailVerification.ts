@@ -35,8 +35,10 @@ export function useEmailVerification({ onSuccess, setSubmitting, setError, setNo
       });
       setToken(result.verificationToken);
       setNotice('A new code has been sent.');
+      return true;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to resend code.');
+      return false;
     } finally { setSubmitting(false); }
   };
   return { email, begin, handleVerify, handleResend };

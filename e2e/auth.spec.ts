@@ -1,7 +1,28 @@
 import { expect, test } from '@playwright/test';
 import { PASSWORD, expectPath, readVerificationCode, signupThroughUi, uniqueEmail } from './helpers';
+import { Client } from 'pg';
 
 test.describe('authentication', () => {
+  test('compresses a large profile photo before saving it in the database', async ({ page }) => {
+    const email = uniqueEmail('avatar');
+    const data = await page.evaluate(() => {
+      const canvas = document.createElement('canvas'); canvas.width = 900; canvas.height = 900;
+      const context = canvas.getContext('2d')!; const image = context.createImageData(canvas.width, canvas.height);
+      for (let i = 0; i < image.data.length; i += 4) { image.data[i] = Math.random() * 256; image.data[i + 1] = Math.random() * 256; image.data[i + 2] = Math.random() * 256; image.data[i + 3] = 255; }
+      context.putImageData(image, 0, 0); return canvas.toDataURL('image/png').split(',')[1]!;
+    });
+    const buffer = Buffer.from(data, 'base64');
+    expect(buffer.length).toBeGreaterThan(200 * 1024);
+    await signupThroughUi(page, { name: 'E2E Avatar', email, avatar: { name: 'large.png', mimeType: 'image/png', buffer } });
+    const db = new Client({ connectionString: process.env.E2E_DATABASE_URL });
+    await db.connect();
+    try {
+      const result = await db.query<{ avatar: string }>('SELECT avatar FROM users WHERE email = $1', [email]);
+      expect(result.rows[0]?.avatar).toMatch(/^data:image\/jpeg;base64,/);
+      expect(Buffer.from(result.rows[0]!.avatar.split(',')[1]!, 'base64').length).toBeLessThanOrEqual(200 * 1024);
+      expect(Buffer.byteLength(result.rows[0]!.avatar)).toBeLessThanOrEqual(200 * 1024);
+    } finally { await db.end(); }
+  });
   test('signup, session restore, logout, and login', async ({ page }) => {
     const email = uniqueEmail('auth');
     await signupThroughUi(page, { name: 'E2E Auth', email });
@@ -43,7 +64,7 @@ test.describe('authentication', () => {
     await expectPath(page, '/login');
   });
 
-  test('rejects a wrong verification code and throttles an immediate resend', async ({ page }) => {
+  test('rejects a wrong verification code and prevents an immediate resend', async ({ page }) => {
     const email = uniqueEmail('wrong-code');
     await page.goto('/login?tab=signup');
     await page.locator('#signup-name').fill('OTP Test');
@@ -57,8 +78,7 @@ test.describe('authentication', () => {
     await page.getByLabel('Verification code').fill(actual === '000000' ? '000001' : '000000');
     await page.getByRole('button', { name: 'Verify email' }).click();
     await expect(page.getByRole('alert').filter({ hasText: 'Invalid or expired' })).toBeVisible();
-    await page.getByRole('button', { name: 'Resend code' }).click();
-    await expect(page.getByRole('alert').filter({ hasText: 'Please wait' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Resend code/ })).toBeDisabled();
     await page.getByLabel('Verification code').fill(actual);
     await page.getByRole('button', { name: 'Verify email' }).click();
     await expectPath(page, '/chat');

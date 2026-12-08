@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { INTERESTS, LANGUAGES } from '@shared/constants';
+import { avatarSchema } from '../../lib/avatar';
 
 const emailField = z.string().trim().toLowerCase().email('Please enter a valid email address.');
 
@@ -18,7 +19,7 @@ export const signupSchema = z.object({
     .string()
     .refine((v) => LANGUAGES.some((l) => l.code === v), 'Unknown language.')
     .optional(),
-  avatar: z.string().optional(),
+  avatar: avatarSchema.optional(),
   marketing_consent: z.boolean().optional(),
   age_confirmed: z.boolean().refine((v) => v === true, 'You must confirm you are 18+.'),
   terms_accepted: z.boolean().refine((v) => v === true, 'You must accept the Terms & Safety Policy.'),

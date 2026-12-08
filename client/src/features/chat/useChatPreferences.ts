@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { CONVERSATION_MODES, INTERESTS } from '@shared/constants';
 import type { UserProfile } from '@/lib/api';
@@ -32,6 +32,16 @@ export function useChatPreferences(user: UserProfile | null) {
   const [interests, setInterests] = useState<string[]>(initialInterests);
   const [autoTranslate, setAutoTranslate] = useState(user?.auto_translate ?? true);
   const [showInterestsDrawer, setShowInterestsDrawer] = useState(false);
+  const initializedUser = useRef(user?.id ?? null);
+
+  useEffect(() => {
+    if (!user || initializedUser.current === user.id) return;
+    initializedUser.current = user.id;
+    setMode(initialMode);
+    setInterests(initialInterests);
+    setLanguage(user.language || 'en');
+    setAutoTranslate(user.auto_translate ?? true);
+  }, [user, initialMode, initialInterests]);
 
   const toggleInterest = (item: string) => {
     setInterests((prev) =>

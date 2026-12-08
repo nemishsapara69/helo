@@ -3,6 +3,7 @@ import type { ChangeEvent, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { apiRequest, type UserProfile } from '@/lib/api';
 import { useAuth } from '@/features/auth/context/AuthContext';
+import { prepareAvatar } from '@/lib/avatar';
 
 export function useSettingsForm() {
   const { user, loading, setSession, logout } = useAuth();
@@ -52,21 +53,13 @@ export function useSettingsForm() {
     );
   };
 
-  const handleAvatarUpload = (e: ChangeEvent<HTMLInputElement>) => {
+  const handleAvatarUpload = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 200 * 1024) {
-      setError('Avatar image must be under 200 KB.');
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setAvatar(reader.result);
-        setError(null);
-      }
-    };
-    reader.readAsDataURL(file);
+    setSaving(true);
+    try { setAvatar(await prepareAvatar(file)); setError(null); }
+    catch (err) { setError(err instanceof Error ? err.message : 'Unable to process image.'); }
+    finally { setSaving(false); }
   };
 
   const handleSave = async (e: FormEvent) => {

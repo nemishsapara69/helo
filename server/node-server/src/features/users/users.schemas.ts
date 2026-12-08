@@ -1,12 +1,13 @@
 import { z } from 'zod';
 import { CONVERSATION_MODES, INTERESTS, LANGUAGES } from '@shared/constants';
+import { avatarSchema } from '../../lib/avatar';
 
 export const updateMeSchema = z.object({
   display_name: z.string().trim().min(2).max(40).optional(),
   gender: z.enum(['male', 'female', 'non-binary']).optional(),
   country: z.string().trim().min(1).max(60).optional(),
   bio: z.string().max(280).optional(),
-  avatar: z.string().optional(),
+  avatar: avatarSchema.optional(),
   interests: z
     .array(z.string().refine((v) => INTERESTS.includes(v), 'Unknown interest.'))
     .max(5)

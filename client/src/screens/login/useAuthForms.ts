@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { apiRequest, type UserProfile } from '@/lib/api';
 import { useAuth } from '@/features/auth/context/AuthContext';
 import { useEmailVerification } from './useEmailVerification';
+import { prepareAvatar } from '@/lib/avatar';
 
 export type AuthTab = 'login' | 'signup' | 'forgot' | 'verify';
 type AuthResult = { accessToken: string; user: UserProfile } | { verificationToken: string; email: string };
@@ -65,21 +66,13 @@ export function useAuthForms() {
     );
   };
 
-  const handleAvatarUpload = (e: ChangeEvent<HTMLInputElement>) => {
+  const handleAvatarUpload = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 200 * 1024) {
-      setError('Avatar image must be under 200 KB.');
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setAvatarData(reader.result);
-        setError(null);
-      }
-    };
-    reader.readAsDataURL(file);
+    setSubmitting(true);
+    try { setAvatarData(await prepareAvatar(file)); setError(null); }
+    catch (err) { setError(err instanceof Error ? err.message : 'Unable to process image.'); }
+    finally { setSubmitting(false); }
   };
 
   const handleLogin = async (e: FormEvent) => {

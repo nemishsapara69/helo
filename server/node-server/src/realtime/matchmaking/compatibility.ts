@@ -1,7 +1,7 @@
 import type { QueueEntry } from '../types';
 
 export function areCompatible(a: QueueEntry, b: QueueEntry): boolean {
-  if (a.socketId === b.socketId) return false;
+  if (a.socketId === b.socketId || a.userId === b.userId) return false;
   if (a.mode !== b.mode) return false;
   if (a.genderFilter !== 'everyone' && b.gender !== a.genderFilter) return false;
   if (b.genderFilter !== 'everyone' && a.gender !== b.genderFilter) return false;

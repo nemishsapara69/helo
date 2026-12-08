@@ -24,6 +24,7 @@ export interface SignupOptions {
   name: string;
   email: string;
   password?: string;
+  avatar?: { name: string; mimeType: string; buffer: Buffer };
 }
 
 export async function readVerificationCode(email: string): Promise<string> {
@@ -51,13 +52,17 @@ export async function signupThroughUi(page: Page, options: SignupOptions): Promi
   await page.locator('#signup-dob').fill('1990-01-01');
   await page.locator('#signup-email').fill(options.email);
   await page.locator('#signup-password').fill(password);
+  if (options.avatar) {
+    await page.locator('#avatar-upload').setInputFiles(options.avatar);
+    await expect(page.getByRole('img', { name: options.name })).toHaveAttribute('src', /^data:image\/jpeg;base64,/);
+  }
 
   await page.getByRole('checkbox', { name: /at least 18/ }).check();
   await page.getByRole('checkbox', { name: /Community Safety Guidelines/ }).check();
 
   await page.getByRole('button', { name: 'Create account & enter chat' }).click();
 
-  await expect(page.getByText(/Check your email/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Verify your email' })).toBeVisible();
   const code = await readVerificationCode(options.email);
   await page.getByLabel('Verification code').fill(code);
   await page.getByRole('button', { name: 'Verify email' }).click();

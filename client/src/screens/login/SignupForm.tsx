@@ -28,12 +28,12 @@ export function SignupForm({ form }: { form: AuthForms }) {
           <input
             id="avatar-upload"
             type="file"
-            accept="image/*"
+            accept="image/jpeg,image/png,image/webp"
             onChange={form.handleAvatarUpload}
             className="hidden"
           />
           <p className="mt-1 text-xs text-muted">
-            PNG or JPG up to 200 KB
+            JPEG, PNG or WebP, automatically reduced to 200 KB
           </p>
         </div>
       </div>
